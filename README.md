@@ -1,18 +1,25 @@
 # python-best-practices
 
-Python best practices skill for AI coding agents. Provides structured guidelines for writing high-quality, performant, and maintainable Python code.
+This is my adapted version of [ludo-technologies/python-best-practices](https://github.com/ludo-technologies/python-best-practices), which I use as my personal Claude Code skills for Python work. The skills give AI coding agents structured guidelines for writing high-quality, performant, and maintainable Python code.
+
+## Differences from upstream
+
+- **My own `tooling` skill.** The upstream `skills/tooling/` directory (seven rule files) is replaced by a single `SKILL.md` for my toolchain: uv, ruff, ty and pytest.
+- **Only my toolchain.** Upstream also recommends a different type checker and a code analysis tool. Those recommendations are removed: the tooling page in `coding-standards` is gone, rules that named a specific type checker where they meant any now say "the type checker", and the note recommending a type checker plugin for Pydantic is dropped. Two mentions remain on purpose: the table in the `tooling` skill that detects what an existing project uses, and a historical note about a deprecated SQLAlchemy plugin.
+- **`data-science` and `web-application` load from their description.** The `paths` restriction is removed from their frontmatter, so they are no longer limited to notebooks or to router, API and migration directories. `coding-standards` and `testing` keep theirs.
+- **`install.sh`.** Replaces the upstream `add-skills` install.
+
+The rules themselves are otherwise unchanged.
 
 ## Installation
 
-#### Recommended (No installation)
 ```bash
-uvx add-skills ludo-technologies/python-best-practices
+git clone https://github.com/heckert/python-best-practices.git
+cd python-best-practices
+./install.sh
 ```
-#### Alternative (if you use pipx)
 
-```bash
-pipx run add-skills ludo-technologies/python-best-practices
-```
+The script copies every directory under `skills/` to `~/.claude/skills/`. A skill it would overwrite is moved to a timestamped backup first (`~/.claude/skills-backup/<skill>.<timestamp>`), and skills that already match are left alone, so it is safe to run again.
 
 ## Skills
 
@@ -86,7 +93,7 @@ FastAPI web application best practices with SQLAlchemy 2.0, Alembic, and pydanti
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines on adding new rules.
+See [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines on adding new rules. Changes that are not specific to my setup belong in the [upstream repository](https://github.com/ludo-technologies/python-best-practices).
 
 ## License
 
