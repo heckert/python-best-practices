@@ -65,4 +65,4 @@ skills/testing/
 
 ## Usage
 
-This skill is automatically applied when working with test files (`tests/**`, `test_*.py`, `*_test.py`, `conftest.py`).
+This skill has no path restriction. It is loaded from its description whenever pytest tests, fixtures or mocks are written or reviewed.

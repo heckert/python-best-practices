@@ -86,7 +86,7 @@ skills/coding-standards/
 
 ## Usage
 
-This skill is automatically applied when working with Python files (`**/*.py`) and Python configuration files (`pyproject.toml`, `setup.py`, `requirements*.txt`).
+This skill has no path restriction. It is loaded from its description whenever Python code is written, reviewed or refactored.
 
 ## Rule Format
 

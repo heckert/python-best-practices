@@ -81,4 +81,4 @@ skills/data-science/
 
 ## Usage
 
-This skill is automatically applied when working with notebooks (`*.ipynb`, `notebooks/**`) and whenever the task involves numpy, pandas, DataFrames, or data pipelines.
+This skill has no path restriction. It is loaded from its description whenever the task involves numpy, pandas, DataFrames, notebooks or data pipelines.

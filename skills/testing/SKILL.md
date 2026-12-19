@@ -1,11 +1,6 @@
 ---
 name: testing
 description: Python test-writing best practices covering test structure, fixtures, parametrization, and mocking with pytest. Use when writing, reviewing, or refactoring tests, adding test coverage, or working in tests directories and conftest.py.
-paths:
-  - "tests/**"
-  - "**/test_*.py"
-  - "**/*_test.py"
-  - "**/conftest.py"
 ---
 
 # Python Testing

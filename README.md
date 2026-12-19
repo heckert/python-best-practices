@@ -6,7 +6,7 @@ This is my adapted version of [ludo-technologies/python-best-practices](https://
 
 - **My own `tooling` skill.** The upstream `skills/tooling/` directory (seven rule files) is replaced by a single `SKILL.md` for my toolchain: uv, ruff, ty and pytest.
 - **Only my toolchain.** Upstream also recommends a different type checker and a code analysis tool. Those recommendations are removed: the tooling page in `coding-standards` is gone, rules that named a specific type checker where they meant any now say "the type checker", and the note recommending a type checker plugin for Pydantic is dropped. Two mentions remain on purpose: the table in the `tooling` skill that detects what an existing project uses, and a historical note about a deprecated SQLAlchemy plugin.
-- **`data-science` and `web-application` load from their description.** The `paths` restriction is removed from their frontmatter, so they are no longer limited to notebooks or to router, API and migration directories. `coding-standards` and `testing` keep theirs.
+- **All skills load from their description.** The `paths` restriction is removed from the frontmatter of every skill that had one, so a skill is available from the start of a session and not only after a matching file is opened.
 - **Two rules of my own.** `coding-standards` adds `style-imports`, which requires `import package.module as module` in place of `from` imports and three sorted import groups, and `design-module-per-topic`, which organises modules by topic instead of one class per module. The examples in all skills are rewritten to follow the import rule.
 - **`install.sh`.** Replaces the upstream `add-skills` install.
 

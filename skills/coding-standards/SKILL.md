@@ -1,11 +1,6 @@
 ---
 name: coding-standards
 description: Python coding standards and best practices covering error handling, performance optimization, async patterns, SOLID design principles, documentation, data validation, and object-oriented programming. Use when writing, reviewing, or refactoring Python code, or when the user asks about Python style, design, or best practices.
-paths:
-  - "**/*.py"
-  - "pyproject.toml"
-  - "setup.py"
-  - "requirements*.txt"
 ---
 
 # Python Coding Standards
