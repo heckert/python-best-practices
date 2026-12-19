@@ -15,7 +15,7 @@ Store passwords only as hashes from a slow, salted, memory-hard algorithm. `hash
 import hashlib
 
 
-async def register(session: AsyncSession, email: str, password: str) -> User:
+async def register(session: sa_asyncio.AsyncSession, email: str, password: str) -> User:
     digest = hashlib.sha256(password.encode()).hexdigest()  # fast and unsalted
     user = User(email=email, password_hash=digest)
     session.add(user)
@@ -23,8 +23,10 @@ async def register(session: AsyncSession, email: str, password: str) -> User:
     return user
 
 
-async def authenticate(session: AsyncSession, email: str, password: str) -> User | None:
-    user = await session.scalar(select(User).where(User.email == email))
+async def authenticate(
+    session: sa_asyncio.AsyncSession, email: str, password: str
+) -> User | None:
+    user = await session.scalar(sa.select(User).where(User.email == email))
     if user is None:
         return None  # returns instantly: response time reveals which emails exist
     if user.password_hash != hashlib.sha256(password.encode()).hexdigest():
@@ -36,9 +38,9 @@ async def authenticate(session: AsyncSession, email: str, password: str) -> User
 ```python
 import asyncio
 
-from pwdlib import PasswordHash
+import pwdlib
 
-password_hash = PasswordHash.recommended()  # Argon2id with current parameters
+password_hash = pwdlib.PasswordHash.recommended()  # Argon2id with current parameters
 DUMMY_HASH = password_hash.hash("dummy-password-for-timing")
 
 
@@ -47,8 +49,10 @@ async def hash_password(password: str) -> str:
     return await asyncio.to_thread(password_hash.hash, password)
 
 
-async def authenticate(session: AsyncSession, email: str, password: str) -> User | None:
-    user = await session.scalar(select(User).where(User.email == email))
+async def authenticate(
+    session: sa_asyncio.AsyncSession, email: str, password: str
+) -> User | None:
+    user = await session.scalar(sa.select(User).where(User.email == email))
     if user is None:
         # Spend the same time as a real check so timing does not reveal valid emails
         await asyncio.to_thread(password_hash.verify, password, DUMMY_HASH)

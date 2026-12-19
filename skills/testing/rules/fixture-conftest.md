@@ -41,8 +41,8 @@ tests/
 ```python
 # tests/api/conftest.py — shared by API tests only
 @pytest.fixture
-def client(db_session: Session) -> TestClient:
-    return TestClient(create_app(db_session))
+def client(db_session: orm.Session) -> testclient.TestClient:
+    return testclient.TestClient(create_app(db_session))
 
 
 # tests/api/test_webhooks.py — single-file fixture stays in the file

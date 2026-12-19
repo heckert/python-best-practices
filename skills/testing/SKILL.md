@@ -100,7 +100,7 @@ def test_email_validation(email: str, valid: bool) -> None:
 # Mock the external boundary with a faithful interface.
 # `mocker` requires the pytest-mock plugin; with stdlib only,
 # use unittest.mock.patch as a decorator or context manager.
-def test_notifies_on_signup(mocker: MockerFixture) -> None:
+def test_notifies_on_signup(mocker: pytest_mock.MockerFixture) -> None:
     send = mocker.patch("app.signup.email_client.send", autospec=True)
 
     signup(email="alice@example.com")

@@ -12,10 +12,10 @@ CORS tells browsers which other sites may read your API's responses. `allow_orig
 
 ## Bad Example
 ```python
-from fastapi.middleware.cors import CORSMiddleware
+import fastapi.middleware.cors as cors
 
 app.add_middleware(
-    CORSMiddleware,
+    cors.CORSMiddleware,
     allow_origins=["*"],
     allow_credentials=True,  # with "*", Starlette reflects any Origin
     allow_methods=["*"],
@@ -27,11 +27,11 @@ app.add_middleware(
 ```python
 # Settings.cors_origins: list[str] = []  (see config-typed-settings)
 # APP_CORS_ORIGINS='["https://app.example.com"]'
-from fastapi.middleware.cors import CORSMiddleware
+import fastapi.middleware.cors as cors
 
 # inside create_app(settings) (see app-factory-lifespan)
 app.add_middleware(
-    CORSMiddleware,
+    cors.CORSMiddleware,
     allow_origins=settings.cors_origins,  # empty means no cross-origin access
     allow_credentials=True,
     allow_methods=["GET", "POST", "PATCH", "DELETE"],

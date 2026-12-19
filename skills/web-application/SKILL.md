@@ -87,10 +87,10 @@ Test through the real app and a real database.
 
 ### App Factory and Dependencies
 ```python
-def create_app(settings: Settings) -> FastAPI:
-    @asynccontextmanager
-    async def lifespan(app: FastAPI) -> AsyncIterator[None]:
-        engine = create_async_engine(
+def create_app(settings: Settings) -> fastapi.FastAPI:
+    @contextlib.asynccontextmanager
+    async def lifespan(app: fastapi.FastAPI) -> AsyncIterator[None]:
+        engine = sa_asyncio.create_async_engine(
             settings.database_url.get_secret_value(), pool_pre_ping=True
         )
         try:
@@ -98,7 +98,7 @@ def create_app(settings: Settings) -> FastAPI:
                 base_url=settings.payments_base_url,
                 timeout=httpx.Timeout(10.0, connect=3.0),
             ) as payments_client:
-                app.state.sessionmaker = async_sessionmaker(
+                app.state.sessionmaker = sa_asyncio.async_sessionmaker(
                     engine, expire_on_commit=False
                 )
                 app.state.payments_client = payments_client
@@ -106,25 +106,29 @@ def create_app(settings: Settings) -> FastAPI:
         finally:
             await engine.dispose()
 
-    app = FastAPI(lifespan=lifespan)
+    app = fastapi.FastAPI(lifespan=lifespan)
     app.state.settings = settings
     add_exception_handlers(app)
     app.include_router(invoices.router)
     return app
 
 
-async def get_session(request: Request) -> AsyncIterator[AsyncSession]:
+async def get_session(
+    request: fastapi.Request,
+) -> AsyncIterator[sa_asyncio.AsyncSession]:
     async with request.app.state.sessionmaker() as session:
         yield session  # no commit here: teardown runs after the response is sent
 
 
-SessionDep = Annotated[AsyncSession, Depends(get_session)]
-CurrentUser = Annotated[User, Depends(get_current_user)]
+SessionDep = Annotated[sa_asyncio.AsyncSession, fastapi.Depends(get_session)]
+CurrentUser = Annotated[User, fastapi.Depends(get_current_user)]
 ```
 
 ### Authorized, Eager-Loaded Query
 ```python
-router = APIRouter(prefix="/invoices", dependencies=[Depends(get_current_user)])
+router = fastapi.APIRouter(
+    prefix="/invoices", dependencies=[fastapi.Depends(get_current_user)]
+)
 
 
 @router.get("/{invoice_id}")
@@ -132,9 +136,9 @@ async def read_invoice(
     invoice_id: int, user: CurrentUser, session: SessionDep
 ) -> InvoiceRead:
     invoice = await session.scalar(
-        select(Invoice)
+        sa.select(Invoice)
         .where(Invoice.id == invoice_id, Invoice.owner_id == user.id)  # scoped by owner
-        .options(selectinload(Invoice.lines))  # relationships declared lazy="raise"
+        .options(orm.selectinload(Invoice.lines))  # relationships declared lazy="raise"
     )
     if invoice is None:
         raise NotFoundError("Invoice")  # mapped to 404 by an exception handler
@@ -143,7 +147,7 @@ async def read_invoice(
 
 ### Passwords and Tokens
 ```python
-password_hash = PasswordHash.recommended()  # Argon2id via pwdlib
+password_hash = pwdlib.PasswordHash.recommended()  # Argon2id via pwdlib
 hashed = await asyncio.to_thread(password_hash.hash, password)
 
 claims = jwt.decode(
@@ -161,21 +165,21 @@ hmac.compare_digest(expected_signature.encode(), presented_signature.encode())
 
 ### Settings and CORS
 ```python
-class Settings(BaseSettings):
-    model_config = SettingsConfigDict(env_prefix="APP_")
+class Settings(pydantic_settings.BaseSettings):
+    model_config = pydantic_settings.SettingsConfigDict(env_prefix="APP_")
 
-    database_url: SecretStr
-    jwt_secret: SecretStr = Field(min_length=32)
+    database_url: pydantic.SecretStr
+    jwt_secret: pydantic.SecretStr = pydantic.Field(min_length=32)
     jwt_issuer: str
     jwt_audience: str
-    access_token_ttl_minutes: int = Field(default=15, gt=0, le=60)
+    access_token_ttl_minutes: int = pydantic.Field(default=15, gt=0, le=60)
     cors_origins: list[str] = []
     payments_base_url: str
-    payments_api_key: SecretStr
+    payments_api_key: pydantic.SecretStr
 
 
 app.add_middleware(
-    CORSMiddleware,
+    cors.CORSMiddleware,
     allow_origins=settings.cors_origins,  # never ["*"] with allow_credentials=True
     allow_credentials=True,
     allow_methods=["GET", "POST", "PATCH", "DELETE"],
@@ -186,10 +190,12 @@ app.add_middleware(
 ### Testing
 ```python
 @pytest.fixture
-async def session(engine: AsyncEngine) -> AsyncIterator[AsyncSession]:
+async def session(
+    engine: sa_asyncio.AsyncEngine,
+) -> AsyncIterator[sa_asyncio.AsyncSession]:
     async with engine.connect() as conn:
         transaction = await conn.begin()
-        session = AsyncSession(
+        session = sa_asyncio.AsyncSession(
             bind=conn, join_transaction_mode="create_savepoint", expire_on_commit=False
         )
         try:
@@ -201,11 +207,11 @@ async def session(engine: AsyncEngine) -> AsyncIterator[AsyncSession]:
 
 @pytest.fixture
 async def client(
-    session: AsyncSession, settings: Settings
+    session: sa_asyncio.AsyncSession, settings: Settings
 ) -> AsyncIterator[httpx.AsyncClient]:
     app = create_app(settings)
 
-    async def override_session() -> AsyncIterator[AsyncSession]:
+    async def override_session() -> AsyncIterator[sa_asyncio.AsyncSession]:
         yield session
 
     app.dependency_overrides[get_session] = override_session

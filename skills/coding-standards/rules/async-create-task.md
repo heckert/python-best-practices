@@ -14,6 +14,7 @@ Tasks created with `asyncio.create_task()` may be garbage collected and cancelle
 ```python
 import asyncio
 
+
 async def main() -> None:
     # Dangerous: no reference to task
     asyncio.create_task(background_work())  # May be GC'd

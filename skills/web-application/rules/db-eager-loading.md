@@ -15,14 +15,16 @@ Reading a relationship that was not loaded triggers a lazy load. In sync code th
 class Invoice(Base):
     __tablename__ = "invoices"
 
-    id: Mapped[int] = mapped_column(primary_key=True)
-    owner_id: Mapped[int] = mapped_column(ForeignKey("users.id"))
-    lines: Mapped[list["InvoiceLine"]] = relationship()  # default lazy="select"
+    id: orm.Mapped[int] = orm.mapped_column(primary_key=True)
+    owner_id: orm.Mapped[int] = orm.mapped_column(sa.ForeignKey("users.id"))
+    lines: orm.Mapped[list["InvoiceLine"]] = orm.relationship()  # default lazy="select"
 
 
-async def list_invoices(session: AsyncSession, owner_id: int) -> list[InvoiceRead]:
+async def list_invoices(
+    session: sa_asyncio.AsyncSession, owner_id: int
+) -> list[InvoiceRead]:
     invoices = await session.scalars(
-        select(Invoice).where(Invoice.owner_id == owner_id)
+        sa.select(Invoice).where(Invoice.owner_id == owner_id)
     )
     # Each .lines access is one more query (sync) or MissingGreenlet (async)
     return [InvoiceRead.model_validate(invoice) for invoice in invoices]
@@ -30,24 +32,27 @@ async def list_invoices(session: AsyncSession, owner_id: int) -> list[InvoiceRea
 
 ## Good Example
 ```python
-from sqlalchemy.orm import joinedload, selectinload
+import sqlalchemy.orm as orm
 
 
 class Invoice(Base):  # full model in db-sqlalchemy-2-style
     ...
-    owner: Mapped[User] = relationship(lazy="raise")
-    lines: Mapped[list["InvoiceLine"]] = relationship(
+    owner: orm.Mapped[User] = orm.relationship(lazy="raise")
+    lines: orm.Mapped[list["InvoiceLine"]] = orm.relationship(
         lazy="raise", cascade="all, delete-orphan"
     )
 
 
-async def list_invoices(session: AsyncSession, owner_id: int) -> list[InvoiceRead]:
+async def list_invoices(
+    session: sa_asyncio.AsyncSession, owner_id: int
+) -> list[InvoiceRead]:
     invoices = await session.scalars(
-        select(Invoice)
+        sa.select(Invoice)
         .where(Invoice.owner_id == owner_id)
         .options(
-            selectinload(Invoice.lines),  # one extra query: WHERE invoice_id IN (...)
-            joinedload(Invoice.owner),  # many-to-one: JOIN in the same query
+            # one extra query: WHERE invoice_id IN (...)
+            orm.selectinload(Invoice.lines),
+            orm.joinedload(Invoice.owner),  # many-to-one: JOIN in the same query
         )
         .order_by(Invoice.id)
         .limit(50)

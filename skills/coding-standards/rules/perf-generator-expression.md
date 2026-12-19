@@ -24,6 +24,7 @@ total = sum([x * x for x in range(1_000_000)])
 ```python
 from collections.abc import Iterator
 
+
 # Memory efficient: lazy evaluation with generator
 def get_large_data() -> Iterator[dict[str, int]]:
     for i in range(1_000_000):

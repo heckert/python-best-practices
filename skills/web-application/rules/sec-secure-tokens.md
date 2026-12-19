@@ -31,10 +31,10 @@ def verify_webhook(body: bytes, signature: str, secret: bytes) -> bool:
 
 ## Good Example
 ```python
+import datetime
 import hashlib
 import hmac
 import secrets
-from datetime import datetime, timedelta
 
 
 def hash_token(token: str) -> str:
@@ -42,19 +42,19 @@ def hash_token(token: str) -> str:
     return hashlib.sha256(token.encode()).hexdigest()
 
 
-def create_reset_token(user: User, now: datetime) -> str:
+def create_reset_token(user: User, now: datetime.datetime) -> str:
     token = secrets.token_urlsafe(32)  # 256 bits from the OS CSPRNG
     user.reset_token_hash = hash_token(token)
-    user.reset_token_expires_at = now + timedelta(minutes=30)
+    user.reset_token_expires_at = now + datetime.timedelta(minutes=30)
     return token  # send to the user; never store it
 
 
 async def consume_reset_token(
-    session: AsyncSession, token: str, now: datetime
+    session: sa_asyncio.AsyncSession, token: str, now: datetime.datetime
 ) -> User | None:
     # One atomic UPDATE: concurrent requests with the same token cannot both succeed
     return await session.scalar(
-        update(User)
+        sa.update(User)
         .where(
             User.reset_token_hash == hash_token(token),
             User.reset_token_expires_at > now,

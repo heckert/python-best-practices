@@ -12,11 +12,12 @@ tags: [oop, protocol, typing, duck-typing]
 
 ## Bad Example
 ```python
-from abc import ABC, abstractmethod
+import abc
+
 
 # Forces explicit inheritance
-class Serializable(ABC):
-    @abstractmethod
+class Serializable(abc.ABC):
+    @abc.abstractmethod
     def to_json(self) -> str: ...
 
 # Every class must explicitly inherit
@@ -36,6 +37,7 @@ def save(obj: Serializable) -> None:  # Only accepts Serializable subclasses
 ## Good Example
 ```python
 from typing import Protocol
+
 
 # No inheritance required
 class Serializable(Protocol):
@@ -67,6 +69,7 @@ class Repository(Protocol):
 # Runtime checking with @runtime_checkable
 from typing import runtime_checkable
 
+
 @runtime_checkable
 class Closable(Protocol):
     def close(self) -> None: ...
@@ -81,9 +84,10 @@ Protocol is not a universal replacement for ABC. Reach for an ABC when you want 
 methods (the Template Method pattern):
 
 ```python
-from abc import ABC, abstractmethod
+import abc
 
-class Exporter(ABC):
+
+class Exporter(abc.ABC):
     # Shared implementation all subclasses inherit
     def export(self, rows: list[dict]) -> str:
         header = self._format_header(rows)
@@ -91,10 +95,10 @@ class Exporter(ABC):
         return f"{header}\n{body}"
 
     # Subclasses MUST provide these; instantiating without them is a TypeError
-    @abstractmethod
+    @abc.abstractmethod
     def _format_header(self, rows: list[dict]) -> str: ...
 
-    @abstractmethod
+    @abc.abstractmethod
     def _format_row(self, row: dict) -> str: ...
 
 class CsvExporter(Exporter):

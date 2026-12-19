@@ -12,7 +12,7 @@ Catch an exception only when the current layer can recover, add meaningful conte
 
 ## Bad Example
 ```python
-def load_settings(path: Path) -> Settings:
+def load_settings(path: pathlib.Path) -> Settings:
     try:
         return Settings.from_json(path.read_text())
     except Exception:
@@ -27,7 +27,7 @@ class SettingsError(Exception):
     """Raised when application settings cannot be loaded."""
 
 
-def load_optional_settings(path: Path) -> Settings:
+def load_optional_settings(path: pathlib.Path) -> Settings:
     """Load settings; a missing optional file means use defaults."""
     try:
         content = path.read_text()

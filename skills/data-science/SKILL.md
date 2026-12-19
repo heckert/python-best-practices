@@ -109,18 +109,18 @@ embeddings = np.zeros((n, 768), dtype=np.float32)
 ### Schema Validation
 ```python
 import pandera.pandas as pa
-from pandera.typing import DataFrame, Series
+import pandera.typing as pa_typing
 
 
 class OrderSchema(pa.DataFrameModel):
-    order_id: Series[int] = pa.Field(unique=True)
-    price: Series[float] = pa.Field(ge=0)
+    order_id: pa_typing.Series[int] = pa.Field(unique=True)
+    price: pa_typing.Series[float] = pa.Field(ge=0)
 
     class Config:
         strict = True
 
 
-def load_orders(path: str) -> DataFrame[OrderSchema]:
+def load_orders(path: str) -> pa_typing.DataFrame[OrderSchema]:
     return OrderSchema.validate(pd.read_csv(path))
 ```
 
@@ -152,6 +152,7 @@ monthly = (
 ### Typing
 ```python
 import numpy.typing as npt
+
 
 def to_float32(values: npt.ArrayLike) -> npt.NDArray[np.float32]:
     return np.asarray(values, dtype=np.float32)

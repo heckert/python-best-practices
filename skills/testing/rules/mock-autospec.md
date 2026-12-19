@@ -12,7 +12,7 @@ A plain `Mock` accepts any attribute access and any call signature, so tests kee
 
 ## Bad Example
 ```python
-def test_sends_welcome_email(mocker: MockerFixture) -> None:
+def test_sends_welcome_email(mocker: pytest_mock.MockerFixture) -> None:
     send = mocker.patch("app.signup.email_client.send")
 
     signup(email="alice@example.com")
@@ -27,7 +27,7 @@ def test_sends_welcome_email(mocker: MockerFixture) -> None:
 
 ## Good Example
 ```python
-def test_sends_welcome_email(mocker: MockerFixture) -> None:
+def test_sends_welcome_email(mocker: pytest_mock.MockerFixture) -> None:
     send = mocker.patch("app.signup.email_client.send", autospec=True)
 
     signup(email="alice@example.com")

@@ -16,31 +16,37 @@ import time
 
 import requests
 
-router = APIRouter(prefix="/reports", dependencies=[Depends(get_current_user)])
+router = fastapi.APIRouter(
+    prefix="/reports", dependencies=[fastapi.Depends(get_current_user)]
+)
 
 
 @router.post("")
-async def create_report(month: str, user: CurrentUser, session: SessionDep) -> Response:
+async def create_report(
+    month: str, user: CurrentUser, session: SessionDep
+) -> fastapi.Response:
     invoices = list(
-        await session.scalars(select(Invoice).where(Invoice.owner_id == user.id))
+        await session.scalars(sa.select(Invoice).where(Invoice.owner_id == user.id))
     )
     rates = requests.get(
         "https://fx.example.com/rates", timeout=5
     ).json()  # blocks the loop
     time.sleep(1)  # pauses every request on this worker, not just this one
     pdf = render_pdf(invoices, rates)  # seconds of CPU on the event loop
-    return Response(pdf, media_type="application/pdf")
+    return fastapi.Response(pdf, media_type="application/pdf")
 ```
 
 ## Good Example
 ```python
 import asyncio
-from pathlib import Path
+import pathlib
 
-from fastapi import Response
+import fastapi
 
-router = APIRouter(prefix="/reports", dependencies=[Depends(get_current_user)])
-ARCHIVE_DIR = Path("/var/reports")
+router = fastapi.APIRouter(
+    prefix="/reports", dependencies=[fastapi.Depends(get_current_user)]
+)
+ARCHIVE_DIR = pathlib.Path("/var/reports")
 
 
 def render_pdf(
@@ -51,24 +57,24 @@ def render_pdf(
 @router.post("")
 async def create_report(
     month: str, user: CurrentUser, session: SessionDep, payments: PaymentsClientDep
-) -> Response:
+) -> fastapi.Response:
     invoices = list(
-        await session.scalars(select(Invoice).where(Invoice.owner_id == user.id))
+        await session.scalars(sa.select(Invoice).where(Invoice.owner_id == user.id))
     )
     response = await payments.get("/fx-rates")  # shared httpx.AsyncClient
     response.raise_for_status()
     # CPU work off the event loop
     pdf = await asyncio.to_thread(render_pdf, invoices, response.json())
-    return Response(pdf, media_type="application/pdf")
+    return fastapi.Response(pdf, media_type="application/pdf")
 
 
 # Only blocking calls inside: plain def runs in FastAPI's thread pool
 @router.get("/{report_id}/archive")
-def read_archived_report(report_id: int) -> Response:
+def read_archived_report(report_id: int) -> fastapi.Response:
     pdf = (
         ARCHIVE_DIR / f"{report_id}.pdf"
     ).read_bytes()  # blocking file I/O is fine here
-    return Response(pdf, media_type="application/pdf")
+    return fastapi.Response(pdf, media_type="application/pdf")
 ```
 
 ## Notes

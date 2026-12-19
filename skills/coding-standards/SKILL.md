@@ -190,17 +190,18 @@ def create_user(email: str, name: str) -> User:
 
 ### Validation Patterns
 ```python
-from pydantic import BaseModel, EmailStr, Field
+import pydantic
 
-class CreateUserRequest(BaseModel):
-    email: EmailStr
-    age: int = Field(ge=0, le=150)
+
+class CreateUserRequest(pydantic.BaseModel):
+    email: pydantic.EmailStr
+    age: int = pydantic.Field(ge=0, le=150)
 ```
 
 ### OOP Patterns
 ```python
 # Dataclass
-@dataclass
+@dataclasses.dataclass
 class User:
     name: str
     email: str

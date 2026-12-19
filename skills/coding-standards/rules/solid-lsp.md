@@ -32,6 +32,7 @@ migrate([Sparrow(), Penguin()])  # Runtime error
 ```python
 from typing import Protocol
 
+
 class Bird(Protocol):
     def move(self) -> None: ...
 

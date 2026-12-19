@@ -14,6 +14,7 @@ Async resources (DB connections, HTTP sessions, files, etc.) should be managed w
 ```python
 import aiohttp
 
+
 async def fetch_data(url: str) -> dict:
     # Dangerous: session leaks if exception occurs
     session = aiohttp.ClientSession()
@@ -34,6 +35,7 @@ async def query_db() -> list[dict]:
 ## Good Example
 ```python
 import aiohttp
+
 
 async def fetch_data(url: str) -> dict:
     # Safe: automatic cleanup on exception

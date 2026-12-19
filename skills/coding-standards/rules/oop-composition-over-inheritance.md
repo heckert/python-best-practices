@@ -42,6 +42,7 @@ class TechnicalSeniorManager(SeniorManager):  # Explosion of classes
 ```python
 from typing import Protocol
 
+
 # Define behaviors as protocols
 class Movable(Protocol):
     def move(self) -> None: ...
@@ -72,7 +73,7 @@ sparrow = Bird(FlyingBehavior())
 penguin = Bird(SwimmingBehavior())
 
 # Flexible employee with roles
-@dataclass
+@dataclasses.dataclass
 class Employee:
     name: str
     roles: list[Role]

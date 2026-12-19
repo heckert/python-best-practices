@@ -12,11 +12,11 @@ One model for input, output, and storage couples the API to the tables. Returnin
 
 ## Bad Example
 ```python
-router = APIRouter(prefix="/users")
+router = fastapi.APIRouter(prefix="/users")
 
 
-class UserSchema(BaseModel):
-    model_config = ConfigDict(from_attributes=True)
+class UserSchema(pydantic.BaseModel):
+    model_config = pydantic.ConfigDict(from_attributes=True)
 
     id: int | None = None
     email: str
@@ -34,33 +34,34 @@ async def create_user(body: UserSchema, session: SessionDep) -> UserSchema:
 
 ## Good Example
 ```python
-from pydantic import BaseModel, ConfigDict, EmailStr, Field, SecretStr
+import pydantic
 
-router = APIRouter(prefix="/users")
-
-
-class UserCreate(BaseModel):
-    model_config = ConfigDict(extra="forbid")  # unknown keys such as is_admin -> 422
-
-    email: EmailStr
-    password: SecretStr = Field(min_length=12, max_length=128)
+router = fastapi.APIRouter(prefix="/users")
 
 
-class UserUpdate(BaseModel):
-    model_config = ConfigDict(extra="forbid")
+class UserCreate(pydantic.BaseModel):
+    # unknown keys such as is_admin -> 422
+    model_config = pydantic.ConfigDict(extra="forbid")
 
-    display_name: str | None = Field(default=None, max_length=100)
+    email: pydantic.EmailStr
+    password: pydantic.SecretStr = pydantic.Field(min_length=12, max_length=128)
 
 
-class UserRead(BaseModel):
-    model_config = ConfigDict(from_attributes=True)
+class UserUpdate(pydantic.BaseModel):
+    model_config = pydantic.ConfigDict(extra="forbid")
+
+    display_name: str | None = pydantic.Field(default=None, max_length=100)
+
+
+class UserRead(pydantic.BaseModel):
+    model_config = pydantic.ConfigDict(from_attributes=True)
 
     id: int
-    email: EmailStr
+    email: pydantic.EmailStr
     display_name: str | None
 
 
-@router.post("", status_code=status.HTTP_201_CREATED)
+@router.post("", status_code=fastapi.status.HTTP_201_CREATED)
 async def create_user(body: UserCreate, session: SessionDep) -> UserRead:
     # register_user hashes the password and never sets is_admin
     user = await register_user(session, body)

@@ -12,8 +12,6 @@ Import modules and reach their contents through the module name: `import package
 
 Order imports in three groups separated by a blank line: standard library, third party, this repository. Sort alphabetically within each group.
 
-This rule takes precedence over the import style in the examples of other rules and skills, which were written before it.
-
 ## Bad Example
 ```python
 from .models import Invoice, Customer
@@ -56,8 +54,8 @@ def load_invoices(path: pathlib.Path, session: orm.Session) -> Sequence[models.I
 ## Notes
 - Allowed `from` imports, and only these: `from __future__ import ...`, `from typing import ...`, `from typing_extensions import ...` and `from collections.abc import ...`.
 - Alias a submodule to its last path component: `import invoicing.core.models as models`. Import a top-level module plainly: `import json`.
-- Keep the established short names: `import numpy as np`, `import pandas as pd`, `import matplotlib.pyplot as plt`. Do not invent new abbreviations.
-- When two modules end in the same component, give both a descriptive alias: `import invoicing.api.schemas as api_schemas`.
+- Keep the short name a library documents for itself: `np` (numpy), `npt` (numpy.typing), `pd` (pandas), `plt` (matplotlib.pyplot), `sa` (sqlalchemy), `pa` (pandera). Do not invent new abbreviations.
+- When the last component would clash with another module or a common variable name, use a descriptive alias: `import sqlalchemy.ext.asyncio as sa_asyncio`, `import sqlalchemy.exc as sa_exc`, `import pandera.typing as pa_typing`, `import invoicing.api.schemas as api_schemas`.
 - No relative imports. Inside a package, write the full path: `import invoicing.core.models as models`, not `from . import models`.
 - No wildcard imports and no imports inside functions, except to break an import cycle that cannot be removed.
 - ruff's `I` rules decide the exact order: run `ruff check --fix` instead of sorting by hand. `TID252` with `ban-relative-imports = "all"` rejects relative imports. ruff has no rule that rejects every `from` import, so that part depends on following this rule.

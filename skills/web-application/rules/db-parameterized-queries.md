@@ -12,31 +12,31 @@ SQL built with f-strings, `%`, `+`, or `.format()` from request data is injectab
 
 ## Bad Example
 ```python
-from sqlalchemy import text
+import sqlalchemy as sa
 
-router = APIRouter(prefix="/users")
+router = fastapi.APIRouter(prefix="/users")
 
 
 @router.get("/search")
 async def search_users(q: str, sort: str, session: SessionDep) -> list[UserRead]:
     result = await session.execute(
-        text(f"SELECT id, email FROM users WHERE email LIKE '%{q}%' ORDER BY {sort}")
+        sa.text(f"SELECT id, email FROM users WHERE email LIKE '%{q}%' ORDER BY {sort}")
     )
     return [UserRead.model_validate(row, from_attributes=True) for row in result]
 ```
 
 ## Good Example
 ```python
-from enum import StrEnum
+import enum
 from typing import Annotated
 
-from fastapi import Query
-from sqlalchemy import select, text
+import fastapi
+import sqlalchemy as sa
 
-router = APIRouter(prefix="/users")
+router = fastapi.APIRouter(prefix="/users")
 
 
-class UserSort(StrEnum):
+class UserSort(enum.StrEnum):
     EMAIL = "email"
     CREATED = "created_at"
 
@@ -46,12 +46,12 @@ SORT_COLUMNS = {UserSort.EMAIL: User.email, UserSort.CREATED: User.created_at}
 
 @router.get("/search")
 async def search_users(
-    q: Annotated[str, Query(min_length=1, max_length=100)],
+    q: Annotated[str, fastapi.Query(min_length=1, max_length=100)],
     session: SessionDep,
     sort: UserSort = UserSort.EMAIL,  # anything else is rejected with 422
 ) -> list[UserRead]:
     stmt = (
-        select(User)
+        sa.select(User)
         .where(User.email.icontains(q, autoescape=True))  # bound; % _ literal
         .order_by(SORT_COLUMNS[sort])
         .limit(50)
@@ -60,9 +60,11 @@ async def search_users(
 
 
 # Hand-written SQL: bind values, never interpolate them
-async def count_recent_logins(session: AsyncSession, since: datetime) -> int:
+async def count_recent_logins(
+    session: sa_asyncio.AsyncSession, since: datetime.datetime
+) -> int:
     result = await session.execute(
-        text("SELECT count(*) FROM users WHERE last_login_at >= :since"),
+        sa.text("SELECT count(*) FROM users WHERE last_login_at >= :since"),
         {"since": since},
     )
     return result.scalar_one()

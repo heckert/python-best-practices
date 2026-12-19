@@ -36,17 +36,17 @@ def cart() -> Cart:
 # Wide scope reserved for expensive, read-only resources,
 # with per-test cleanup restoring isolation
 @pytest.fixture(scope="session")
-def db_engine() -> Iterator[Engine]:
-    engine = create_engine(TEST_DB_URL)
+def db_engine() -> Iterator[sa.Engine]:
+    engine = sa.create_engine(TEST_DB_URL)
     yield engine
     engine.dispose()
 
 
 @pytest.fixture
-def db_session(db_engine: Engine) -> Iterator[Session]:
+def db_session(db_engine: sa.Engine) -> Iterator[orm.Session]:
     connection = db_engine.connect()
     transaction = connection.begin()
-    session = Session(bind=connection)
+    session = orm.Session(bind=connection)
 
     yield session
 

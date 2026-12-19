@@ -28,34 +28,34 @@ print(f"Using payments key {os.environ['PAYMENTS_API_KEY']}")  # secret in the l
 ## Good Example
 ```python
 # app/config.py
-from pydantic import Field, SecretStr
-from pydantic_settings import BaseSettings, SettingsConfigDict
+import pydantic
+import pydantic_settings
 
 
-class Settings(BaseSettings):
-    model_config = SettingsConfigDict(
+class Settings(pydantic_settings.BaseSettings):
+    model_config = pydantic_settings.SettingsConfigDict(
         env_prefix="APP_", env_file=".env", extra="ignore"
     )
 
-    database_url: SecretStr  # required: no default
-    jwt_secret: SecretStr = Field(min_length=32)
+    database_url: pydantic.SecretStr  # required: no default
+    jwt_secret: pydantic.SecretStr = pydantic.Field(min_length=32)
     jwt_issuer: str
     jwt_audience: str
-    access_token_ttl_minutes: int = Field(default=15, gt=0, le=60)
+    access_token_ttl_minutes: int = pydantic.Field(default=15, gt=0, le=60)
     cors_origins: list[
         str
     ] = []  # JSON in env: APP_CORS_ORIGINS='["https://app.example.com"]'
     payments_base_url: str
-    payments_api_key: SecretStr
+    payments_api_key: pydantic.SecretStr
 
 
 # app/deps.py
-def get_settings(request: Request) -> Settings:
+def get_settings(request: fastapi.Request) -> Settings:
     settings: Settings = request.app.state.settings
     return settings
 
 
-SettingsDep = Annotated[Settings, Depends(get_settings)]
+SettingsDep = Annotated[Settings, fastapi.Depends(get_settings)]
 
 
 # app/asgi.py: the only module that reads the environment

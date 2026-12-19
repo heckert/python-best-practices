@@ -12,7 +12,7 @@ Services should raise domain exceptions (`NotFoundError`, `ConflictError`) and k
 
 ## Bad Example
 ```python
-router = APIRouter(prefix="/users")
+router = fastapi.APIRouter(prefix="/users")
 
 
 @router.post("")
@@ -30,8 +30,8 @@ async def create_user(body: UserCreate, session: SessionDep) -> dict[str, Any]:
 ## Good Example
 ```python
 # app/errors.py: domain errors with client-safe messages
-from fastapi import FastAPI, Request, status
-from fastapi.responses import JSONResponse
+import fastapi
+import fastapi.responses as responses
 
 
 class NotFoundError(Exception):
@@ -43,29 +43,33 @@ class ConflictError(Exception):
     pass
 
 
-def add_exception_handlers(app: FastAPI) -> None:
+def add_exception_handlers(app: fastapi.FastAPI) -> None:
     @app.exception_handler(NotFoundError)
-    async def handle_not_found(request: Request, exc: NotFoundError) -> JSONResponse:
-        return JSONResponse(
-            status_code=status.HTTP_404_NOT_FOUND, content={"detail": str(exc)}
+    async def handle_not_found(
+        request: fastapi.Request, exc: NotFoundError
+    ) -> responses.JSONResponse:
+        return responses.JSONResponse(
+            status_code=fastapi.status.HTTP_404_NOT_FOUND, content={"detail": str(exc)}
         )
 
     @app.exception_handler(ConflictError)
-    async def handle_conflict(request: Request, exc: ConflictError) -> JSONResponse:
-        return JSONResponse(
-            status_code=status.HTTP_409_CONFLICT, content={"detail": str(exc)}
+    async def handle_conflict(
+        request: fastapi.Request, exc: ConflictError
+    ) -> responses.JSONResponse:
+        return responses.JSONResponse(
+            status_code=fastapi.status.HTTP_409_CONFLICT, content={"detail": str(exc)}
         )
 
 
 # app/services/users.py: no FastAPI imports
-async def register_user(session: AsyncSession, data: UserCreate) -> User:
+async def register_user(session: sa_asyncio.AsyncSession, data: UserCreate) -> User:
     hashed = await hash_password(data.password.get_secret_value())
     user = User(email=data.email, password_hash=hashed)
     session.add(user)
     try:
         await session.commit()
     except (
-        IntegrityError
+        sa_exc.IntegrityError
     ) as exc:  # uq_users_email is the only constraint this can violate
         await session.rollback()
         raise ConflictError("Email already registered") from exc
@@ -73,10 +77,10 @@ async def register_user(session: AsyncSession, data: UserCreate) -> User:
 
 
 # app/routers/users.py
-router = APIRouter(prefix="/users")
+router = fastapi.APIRouter(prefix="/users")
 
 
-@router.post("", status_code=status.HTTP_201_CREATED)
+@router.post("", status_code=fastapi.status.HTTP_201_CREATED)
 async def create_user(body: UserCreate, session: SessionDep) -> UserRead:
     return UserRead.model_validate(await register_user(session, body))
 ```

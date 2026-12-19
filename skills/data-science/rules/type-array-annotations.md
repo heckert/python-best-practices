@@ -32,9 +32,9 @@ def load_matrix(path) -> np.ndarray:  # dtype? shape?
 ```python
 import numpy as np
 import numpy.typing as npt
-from pandera.typing import DataFrame
+import pandera.typing as pa_typing
 
-from .schemas import CustomerSchema
+import analytics.schemas as schemas
 
 
 def cosine_similarity(
@@ -50,7 +50,9 @@ def to_float32(values: npt.ArrayLike) -> npt.NDArray[np.float32]:
     return np.asarray(values, dtype=np.float32)
 
 
-def top_customers(df: DataFrame[CustomerSchema], n: int) -> DataFrame[CustomerSchema]:
+def top_customers(
+    df: pa_typing.DataFrame[schemas.CustomerSchema], n: int
+) -> pa_typing.DataFrame[schemas.CustomerSchema]:
     return df.nlargest(n, "revenue")
 
 

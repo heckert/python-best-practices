@@ -34,15 +34,15 @@ def create_user_endpoint(body: dict) -> dict:
 
 ## Good Example
 ```python
-from pydantic import BaseModel, EmailStr, Field, field_validator
+import pydantic
 
 
-class CreateUserRequest(BaseModel):
-    email: EmailStr
-    age: int = Field(ge=0, le=150)
-    name: str = Field(min_length=1, max_length=100)
+class CreateUserRequest(pydantic.BaseModel):
+    email: pydantic.EmailStr
+    age: int = pydantic.Field(ge=0, le=150)
+    name: str = pydantic.Field(min_length=1, max_length=100)
 
-    @field_validator("name", mode="before")
+    @pydantic.field_validator("name", mode="before")
     @classmethod
     def strip_name(cls, value: object) -> object:
         return value.strip() if isinstance(value, str) else value
@@ -56,14 +56,14 @@ def create_user_endpoint(body: CreateUserRequest) -> dict:
 
 
 # Config and env vars at startup
-from pydantic_settings import BaseSettings, SettingsConfigDict
+import pydantic_settings
 
 
-class Settings(BaseSettings):
-    model_config = SettingsConfigDict(env_file=".env")
+class Settings(pydantic_settings.BaseSettings):
+    model_config = pydantic_settings.SettingsConfigDict(env_file=".env")
 
     database_url: str
-    api_key: str = Field(min_length=32)
+    api_key: str = pydantic.Field(min_length=32)
     debug: bool = False
 ```
 

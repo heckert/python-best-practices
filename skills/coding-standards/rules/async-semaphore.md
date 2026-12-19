@@ -14,6 +14,7 @@ When processing many async operations concurrently, unbounded concurrency can ex
 ```python
 import asyncio
 
+
 async def fetch_all_urls(urls: list[str]) -> list[dict]:
     # Dangerous: 10,000 concurrent connections
     tasks = [fetch_url(url) for url in urls]  # len(urls) = 10,000
@@ -23,7 +24,8 @@ async def fetch_all_urls(urls: list[str]) -> list[dict]:
 ## Good Example
 ```python
 import asyncio
-from weakref import WeakKeyDictionary
+import weakref
+
 
 async def fetch_all_urls(urls: list[str], max_concurrent: int = 10) -> list[dict]:
     semaphore = asyncio.Semaphore(max_concurrent)
@@ -40,10 +42,10 @@ class RateLimitedClient:
     def __init__(self, max_concurrent: int = 10) -> None:
         self._max_concurrent = max_concurrent
         # One Semaphore per event loop; WeakKeyDictionary drops closed loops.
-        self._semaphores: WeakKeyDictionary[
+        self._semaphores: weakref.WeakKeyDictionary[
             asyncio.AbstractEventLoop,
             asyncio.Semaphore,
-        ] = WeakKeyDictionary()
+        ] = weakref.WeakKeyDictionary()
 
     @property
     def semaphore(self) -> asyncio.Semaphore:

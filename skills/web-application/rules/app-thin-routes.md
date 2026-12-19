@@ -12,24 +12,26 @@ A route function is the HTTP adapter: it declares inputs, authentication, and th
 
 ## Bad Example
 ```python
-router = APIRouter(prefix="/invoices")
+router = fastapi.APIRouter(prefix="/invoices")
 
 
 @router.post("/{invoice_id}/pay")
 async def pay_invoice(
-    invoice_id: int, request: Request, token: str = Depends(oauth2_scheme)
+    invoice_id: int,
+    request: fastapi.Request,
+    token: str = fastapi.Depends(oauth2_scheme),
 ) -> dict[str, Any]:
     claims = jwt.decode(token, os.environ["JWT_SECRET"], algorithms=["HS256"])
     async with request.app.state.sessionmaker() as session:
         invoice = await session.get(Invoice, invoice_id)
         if invoice is None or invoice.owner_id != int(claims["sub"]):
-            raise HTTPException(status_code=404)
+            raise fastapi.HTTPException(status_code=404)
         if invoice.paid_at is not None:
-            raise HTTPException(status_code=409, detail="already paid")
+            raise fastapi.HTTPException(status_code=409, detail="already paid")
         response = await request.app.state.payments_client.post(
             "/charges", json={"amount": invoice.total_cents}
         )
-        invoice.paid_at = datetime.now(UTC)
+        invoice.paid_at = datetime.datetime.now(datetime.UTC)
         await session.commit()
     return {"ok": True, "charge": response.json()}
 ```
@@ -37,18 +39,18 @@ async def pay_invoice(
 ## Good Example
 ```python
 # app/deps.py: declared once, reused by every router
-SessionDep = Annotated[AsyncSession, Depends(get_session)]
-PaymentsClientDep = Annotated[httpx.AsyncClient, Depends(get_payments_client)]
-CurrentUser = Annotated[User, Depends(get_current_user)]
+SessionDep = Annotated[sa_asyncio.AsyncSession, fastapi.Depends(get_session)]
+PaymentsClientDep = Annotated[httpx.AsyncClient, fastapi.Depends(get_payments_client)]
+CurrentUser = Annotated[User, fastapi.Depends(get_current_user)]
 
 
 # app/services/invoices.py: no FastAPI imports; callable from routes, workers, and tests
 async def pay_invoice(
-    session: AsyncSession,
+    session: sa_asyncio.AsyncSession,
     payments: httpx.AsyncClient,
     owner_id: int,
     invoice_id: int,
-    now: datetime,
+    now: datetime.datetime,
 ) -> Invoice:
     invoice = await get_owned_invoice(session, owner_id=owner_id, invoice_id=invoice_id)
     if invoice.paid_at is not None:
@@ -65,7 +67,9 @@ async def pay_invoice(
 
 
 # app/routers/invoices.py: HTTP adapter only
-router = APIRouter(prefix="/invoices", dependencies=[Depends(get_current_user)])
+router = fastapi.APIRouter(
+    prefix="/invoices", dependencies=[fastapi.Depends(get_current_user)]
+)
 
 
 @router.post("/{invoice_id}/pay")
@@ -73,7 +77,7 @@ async def pay(
     invoice_id: int, user: CurrentUser, session: SessionDep, payments: PaymentsClientDep
 ) -> InvoiceRead:
     invoice = await pay_invoice(
-        session, payments, user.id, invoice_id, now=datetime.now(UTC)
+        session, payments, user.id, invoice_id, now=datetime.datetime.now(datetime.UTC)
     )
     return InvoiceRead.model_validate(invoice)
 ```

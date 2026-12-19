@@ -12,11 +12,13 @@ Under concurrency, log lines from different requests interleave, and without a s
 
 ## Bad Example
 ```python
-router = APIRouter(prefix="/invoices", dependencies=[Depends(get_current_user)])
+router = fastapi.APIRouter(
+    prefix="/invoices", dependencies=[fastapi.Depends(get_current_user)]
+)
 
 
 @router.post("")
-async def create_invoice(body: InvoiceCreate, request: Request) -> InvoiceRead:
+async def create_invoice(body: InvoiceCreate, request: fastapi.Request) -> InvoiceRead:
     print(f"creating invoice {body}")  # no level or logger; may print personal data
     auth = request.headers.get("Authorization")
     logging.info("auth header: %s", auth)  # bearer token in the logs
@@ -28,15 +30,17 @@ async def create_invoice(body: InvoiceCreate, request: Request) -> InvoiceRead:
 ## Good Example
 ```python
 # app/observability.py
+import contextvars
 import logging
 import re
+import uuid
 from collections.abc import Awaitable, Callable
-from contextvars import ContextVar
-from uuid import uuid4
 
-from fastapi import FastAPI, Request, Response
+import fastapi
 
-request_id_var: ContextVar[str] = ContextVar("request_id", default="-")
+request_id_var: contextvars.ContextVar[str] = contextvars.ContextVar(
+    "request_id", default="-"
+)
 REQUEST_ID_PATTERN = re.compile(r"[A-Za-z0-9-]{1,64}")
 
 
@@ -57,13 +61,16 @@ def configure_logging(level: str) -> None:
     logging.basicConfig(level=level, handlers=[handler], force=True)
 
 
-def add_request_id_middleware(app: FastAPI) -> None:
+def add_request_id_middleware(app: fastapi.FastAPI) -> None:
     @app.middleware("http")
     async def request_id_middleware(
-        request: Request, call_next: Callable[[Request], Awaitable[Response]]
-    ) -> Response:
+        request: fastapi.Request,
+        call_next: Callable[[fastapi.Request], Awaitable[fastapi.Response]],
+    ) -> fastapi.Response:
         incoming = request.headers.get("X-Request-ID", "")
-        request_id = incoming if REQUEST_ID_PATTERN.fullmatch(incoming) else uuid4().hex
+        request_id = (
+            incoming if REQUEST_ID_PATTERN.fullmatch(incoming) else uuid.uuid4().hex
+        )
         token = request_id_var.set(request_id)
         try:
             response = await call_next(request)
@@ -78,7 +85,7 @@ logger = logging.getLogger(__name__)
 
 
 async def create_invoice(
-    session: AsyncSession, owner_id: int, data: InvoiceCreate
+    session: sa_asyncio.AsyncSession, owner_id: int, data: InvoiceCreate
 ) -> Invoice:
     invoice = Invoice(owner_id=owner_id, **data.model_dump())
     session.add(invoice)

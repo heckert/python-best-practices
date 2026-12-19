@@ -14,12 +14,13 @@ The engine owns the connection pool and should exist once per process: create it
 ```python
 import os
 
-from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine
+import sqlalchemy.ext.asyncio as sa_asyncio
 
-engine = create_async_engine(os.environ["DATABASE_URL"])  # created at import time
-session = AsyncSession(engine)  # one session shared by every request
+# created at import time
+engine = sa_asyncio.create_async_engine(os.environ["DATABASE_URL"])
+session = sa_asyncio.AsyncSession(engine)  # one session shared by every request
 
-router = APIRouter(prefix="/users")
+router = fastapi.APIRouter(prefix="/users")
 
 
 @router.get("/{user_id}")
@@ -29,10 +30,10 @@ async def read_user(user_id: int) -> UserRead:
 
 
 @router.get("/{user_id}/report")
-async def user_report(user_id: int) -> Response:
+async def user_report(user_id: int) -> fastapi.Response:
     # a new pool per request, never disposed
-    report_engine = create_async_engine(os.environ["DATABASE_URL"])
-    async with AsyncSession(report_engine) as report_session:
+    report_engine = sa_asyncio.create_async_engine(os.environ["DATABASE_URL"])
+    async with sa_asyncio.AsyncSession(report_engine) as report_session:
         ...
 ```
 
@@ -41,29 +42,31 @@ async def user_report(user_id: int) -> Response:
 from collections.abc import AsyncIterator
 from typing import Annotated
 
-from fastapi import Depends, Request
-from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
+import fastapi
+import sqlalchemy.ext.asyncio as sa_asyncio
 
 # inside lifespan (see app-factory-lifespan): one engine per process
-engine = create_async_engine(
+engine = sa_asyncio.create_async_engine(
     settings.database_url.get_secret_value(), pool_pre_ping=True
 )
-app.state.sessionmaker = async_sessionmaker(engine, expire_on_commit=False)
+app.state.sessionmaker = sa_asyncio.async_sessionmaker(engine, expire_on_commit=False)
 ...
 await engine.dispose()  # on shutdown
 
 
 # app/deps.py
-async def get_session(request: Request) -> AsyncIterator[AsyncSession]:
+async def get_session(
+    request: fastapi.Request,
+) -> AsyncIterator[sa_asyncio.AsyncSession]:
     async with request.app.state.sessionmaker() as session:
         yield session  # closed after the request; uncommitted work is rolled back
 
 
-SessionDep = Annotated[AsyncSession, Depends(get_session)]
+SessionDep = Annotated[sa_asyncio.AsyncSession, fastapi.Depends(get_session)]
 
 
 # app/routers/users.py
-router = APIRouter(prefix="/users")
+router = fastapi.APIRouter(prefix="/users")
 
 
 @router.get("/{user_id}")
