@@ -23,7 +23,7 @@ This skill provides 22 rules across 8 categories:
 
 ```
 skills/web-application/
-├── SKILL.md                          # Skill overview with quick reference
+├── SKILL.md                          # Skill overview with the rule index
 ├── metadata.json                     # Metadata (version, description)
 ├── README.md                         # This file
 └── rules/

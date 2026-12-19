@@ -7,7 +7,8 @@ This is my adapted version of [ludo-technologies/python-best-practices](https://
 - **My own `tooling` skill.** The upstream `skills/tooling/` directory (seven rule files) is replaced by a single `SKILL.md` for my toolchain: uv, ruff, ty and pytest.
 - **Only my toolchain.** Upstream also recommends a different type checker and a code analysis tool. Those recommendations are removed: the tooling page in `coding-standards` is gone, rules that named a specific type checker where they meant any now say "the type checker", and the note recommending a type checker plugin for Pydantic is dropped. Two mentions remain on purpose: the table in the `tooling` skill that detects what an existing project uses, and a historical note about a deprecated SQLAlchemy plugin.
 - **`data-science` and `web-application` load from their description.** The `paths` restriction is removed from their frontmatter, so they are no longer limited to notebooks or to router, API and migration directories. `coding-standards` and `testing` keep theirs.
-- **An import rule.** `coding-standards` has one rule that upstream does not: `style-imports`, which requires `import package.module as module` in place of `from` imports and three sorted import groups. The examples in all skills are rewritten to follow it.
+- **Two rules of my own.** `coding-standards` adds `style-imports`, which requires `import package.module as module` in place of `from` imports and three sorted import groups, and `design-module-per-topic`, which organises modules by topic instead of one class per module. The examples in all skills are rewritten to follow the import rule.
+- **No Quick Reference sections.** The code summaries in each upstream `SKILL.md` are removed: they repeated the rule files and were loaded every time the skill triggered.
 - **`install.sh`.** Replaces the upstream `add-skills` install.
 
 The other rules are unchanged apart from the import style of their examples.
@@ -26,14 +27,14 @@ The script copies every directory under `skills/` to `~/.claude/skills/`. A skil
 
 ### coding-standards
 
-Python coding standards and best practices. 27 rules across 8 categories.
+Python coding standards and best practices. 28 rules across 8 categories.
 
 | Category | Impact | Rules |
 |----------|--------|-------|
 | **Error Handling** | CRITICAL | never swallow exceptions |
 | **Performance Optimization** | CRITICAL | list comprehension, generator expression, dict.get(), set lookup, str.join() |
 | **Async Processing** | HIGH | asyncio.gather, create_task, async context manager, semaphore |
-| **Design Principles** | HIGH | DRY/YAGNI/KISS, single responsibility, dependency injection, no global singleton, OCP, LSP, ISP, pure functions, early return |
+| **Design Principles** | HIGH | DRY/YAGNI/KISS, single responsibility, dependency injection, no global singleton, OCP, LSP, ISP, pure functions, early return, one module per topic |
 | **Documentation** | HIGH | Google style docstrings, type hints for public APIs |
 | **Code Style** | HIGH | import modules not names, three sorted import groups |
 | **Data Validation** | HIGH | Pydantic for boundary data validation |
