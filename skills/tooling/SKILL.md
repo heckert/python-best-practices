@@ -74,8 +74,11 @@ dependencies = []
 dev = ["pytest", "pytest-cov", "ruff", "ty"]
 
 [tool.ruff.lint]
-select = ["E", "W", "F", "I", "UP", "B", "SIM", "C4", "PTH", "BLE", "RUF"]
+select = ["E", "W", "F", "I", "UP", "B", "SIM", "C4", "PTH", "BLE", "TID252", "RUF"]
 ignore = ["E501"]  # the formatter owns line length
+
+[tool.ruff.lint.flake8-tidy-imports]
+ban-relative-imports = "all"
 
 [tool.ty.src]
 include = ["src", "tests"]
@@ -111,6 +114,7 @@ What the selected rule groups catch:
 | `SIM`, `C4` | needlessly complex conditions and comprehensions |
 | `PTH` | `os.path` / `open()` where `pathlib` is clearer |
 | `BLE` | blind `except Exception` |
+| `TID252` | relative imports (`from . import x`) |
 | `RUF` | ruff's own correctness checks |
 
 - Fix the finding. Suppress only when the code is right and the rule is
