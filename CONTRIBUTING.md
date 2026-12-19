@@ -40,7 +40,7 @@ skills/
 
 | Skill | Categories |
 |-------|-----------|
-| coding-standards | `error-`, `perf-`, `async-`, `design-`, `solid-`, `doc-`, `validation-`, `oop-` |
+| coding-standards | `error-`, `perf-`, `async-`, `design-`, `solid-`, `doc-`, `style-`, `validation-`, `oop-` |
 | tooling | none: a single `SKILL.md` without rule files, edit it directly |
 | testing | `struct-`, `fixture-`, `param-`, `mock-` |
 | data-science | `vec-`, `mut-`, `dtype-`, `schema-`, `repro-`, `style-`, `type-`, `test-` |

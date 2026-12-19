@@ -65,6 +65,13 @@ Documentation standards for public API clarity and machine-checkable contracts.
 | [doc-docstring](rules/doc-docstring.md) | Document public APIs with Google style docstrings |
 | [doc-type-hints](rules/doc-type-hints.md) | Require type hints for public APIs |
 
+### Code Style [HIGH]
+Conventions that keep the origin of every name visible.
+
+| Rule | Description |
+|------|-------------|
+| [style-imports](rules/style-imports.md) | Import modules, not names; three sorted import groups |
+
 ### Data Validation [HIGH]
 Validation patterns for data crossing trust boundaries.
 

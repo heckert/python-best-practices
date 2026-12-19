@@ -61,6 +61,15 @@ Covers docstrings, type annotations, and API documentation practices that help h
 - `doc-docstring` - Document public APIs with Google style docstrings
 - `doc-type-hints` - Require type hints for public APIs
 
+## Code Style (style)
+**Impact:** HIGH
+
+Conventions that keep the origin of every name visible.
+Covers how modules are imported and how imports are grouped and ordered.
+
+**Rules:**
+- `style-imports` - Import modules, not names; three sorted import groups
+
 ## Data Validation (validation)
 **Impact:** HIGH
 

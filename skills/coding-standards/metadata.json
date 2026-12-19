@@ -2,8 +2,8 @@
   "version": "1.0.0",
   "author": "Python Best Practices",
   "abstract": "Python coding standards and best practices. Designed for AI agents and LLMs to generate high-quality Python code.",
-  "categories": 7,
-  "rules": 26,
+  "categories": 8,
+  "rules": 27,
   "sections": [
     {
       "prefix": "error",
@@ -34,6 +34,12 @@
       "name": "Documentation",
       "impact": "HIGH",
       "count": 2
+    },
+    {
+      "prefix": "style",
+      "name": "Code Style",
+      "impact": "HIGH",
+      "count": 1
     },
     {
       "prefix": "validation",

@@ -4,7 +4,7 @@ A comprehensive collection of Python coding standards and best practices, design
 
 ## Overview
 
-This skill provides 26 rules across 7 categories:
+This skill provides 27 rules across 8 categories:
 
 | Category | Prefix | Impact | Rules |
 |----------|--------|--------|-------|
@@ -13,6 +13,7 @@ This skill provides 26 rules across 7 categories:
 | Async Processing | `async-` | HIGH | 4 |
 | Design Principles | `design-`, `solid-` | HIGH | 9 |
 | Documentation | `doc-` | HIGH | 2 |
+| Code Style | `style-` | HIGH | 1 |
 | Data Validation | `validation-` | HIGH | 1 |
 | Object-Oriented Programming | `oop-` | MEDIUM | 4 |
 
@@ -32,6 +33,7 @@ skills/coding-standards/
     ├── design-*.md       # Design principles rules
     ├── solid-*.md        # SOLID principles rules
     ├── doc-*.md          # Documentation rules
+    ├── style-*.md        # Code style rules
     ├── validation-*.md   # Data validation rules
     └── oop-*.md          # OOP rules
 ```
@@ -69,6 +71,9 @@ skills/coding-standards/
 - `doc-docstring` - Document public APIs with Google style docstrings
 - `doc-type-hints` - Require type hints for public APIs
 
+### Code Style (HIGH)
+- `style-imports` - Import modules, not names; three sorted import groups
+
 ### Data Validation (HIGH)
 - `validation-pydantic` - Use Pydantic for boundary data validation
 
@@ -96,6 +101,6 @@ Each rule follows a consistent format:
 
 To add a new rule:
 1. Copy `rules/_template.md`
-2. Use the appropriate prefix (`error-`, `perf-`, `async-`, `design-`, `solid-`, `doc-`, `validation-`, `oop-`)
+2. Use the appropriate prefix (`error-`, `perf-`, `async-`, `design-`, `solid-`, `doc-`, `style-`, `validation-`, `oop-`)
 3. Follow the existing format
 4. Update `_sections.md` and `SKILL.md`
