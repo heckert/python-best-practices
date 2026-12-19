@@ -50,6 +50,7 @@ Covers SOLID principles, dependency injection, pure functions, and other princip
 - `solid-isp` - Interface Segregation Principle
 - `design-pure-functions` - Prefer pure functions without side effects
 - `design-early-return` - Reduce nesting with early returns
+- `design-module-per-topic` - One module per cohesive topic, not one class per module
 
 ## Documentation (doc)
 **Impact:** HIGH
