@@ -1,9 +1,6 @@
 ---
 name: data-science
 description: NumPy and pandas best practices for data science and ML code covering vectorization, DataFrame indexing and mutation under Copy-on-Write, dtypes, schema validation with pandera, reproducible randomness, transformation style, array typing, and numeric testing. Use when writing, reviewing, or refactoring code that uses numpy, pandas, DataFrames, ndarrays, Jupyter notebooks, or data pipelines, or when the user asks about pandas/numpy performance or idioms.
-paths:
-  - "**/*.ipynb"
-  - "**/notebooks/**"
 ---
 
 # Python Data Science

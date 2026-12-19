@@ -1,12 +1,6 @@
 ---
 name: web-application
 description: FastAPI web application best practices covering authentication and authorization, SQLAlchemy 2.0 async sessions, transactions, eager loading, and Alembic migrations, non-blocking I/O and shared HTTP clients, request/response schemas, error responses, pagination, typed settings, app factory and lifespan, request-ID logging, and endpoint testing. Use when building, reviewing, or refactoring a FastAPI backend or REST API, or code that touches SQLAlchemy, Alembic, authentication, or HTTP endpoints. Not for Django or Flask projects.
-paths:
-  - "alembic.ini"
-  - "**/alembic/**"
-  - "**/migrations/**"
-  - "**/routers/**"
-  - "**/api/**"
 ---
 
 # Python Web Application
