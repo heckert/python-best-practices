@@ -32,16 +32,16 @@ Python coding standards and best practices. 26 rules across 7 categories.
 
 ### tooling
 
-Python development tooling configuration. 7 rules across 6 categories.
+Python project tooling with uv, ruff, ty and pytest. A single `SKILL.md` with no separate rule files.
 
-| Category | Impact | Tools |
-|----------|--------|-------|
-| **Analysis** | HIGH | pyscn (dead code, clones, complexity) |
-| **Linting** | CRITICAL | ruff |
-| **Type Checking** | HIGH | mypy |
-| **Formatting** | HIGH | ruff format |
-| **Testing** | HIGH | pytest |
-| **Package Management** | MEDIUM | uv, pyproject.toml |
+| Area | Tool | Covers |
+|------|------|--------|
+| **Existing projects** | whatever the repository uses | detect the tooling already in place and use it instead of these defaults |
+| **Environments and dependencies** | uv | `uv add`, `uv sync`, `uv run`, lockfile, inline script dependencies |
+| **Configuration** | pyproject.toml | one baseline for all four tools |
+| **Linting and formatting** | ruff | rule selection, targeted suppression |
+| **Type checking** | ty | fixing rather than silencing, per-file overrides |
+| **Testing** | pytest | running tests, strict markers and config, coverage |
 
 ### testing
 

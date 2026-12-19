@@ -19,9 +19,7 @@ skills/
 │       ├── _template.md       # Rule template
 │       └── {prefix}-{name}.md # Individual rules
 ├── tooling/                   # Development tool configuration
-│   ├── SKILL.md
-│   ├── metadata.json
-│   └── rules/
+│   └── SKILL.md               # The whole skill: no metadata.json, no rules/
 ├── testing/                   # Test-writing best practices
 │   ├── SKILL.md
 │   ├── metadata.json
@@ -43,7 +41,7 @@ skills/
 | Skill | Categories |
 |-------|-----------|
 | coding-standards | `error-`, `perf-`, `async-`, `design-`, `solid-`, `doc-`, `validation-`, `oop-` |
-| tooling | `analysis-`, `lint-`, `type-`, `fmt-`, `test-`, `pkg-` |
+| tooling | none: a single `SKILL.md` without rule files, edit it directly |
 | testing | `struct-`, `fixture-`, `param-`, `mock-` |
 | data-science | `vec-`, `mut-`, `dtype-`, `schema-`, `repro-`, `style-`, `type-`, `test-` |
 | web-application | `sec-`, `db-`, `async-`, `api-`, `config-`, `app-`, `obs-`, `test-` |

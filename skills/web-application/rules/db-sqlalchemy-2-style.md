@@ -24,7 +24,7 @@ class User(Base):
     __tablename__ = "users"
 
     id = Column(Integer, primary_key=True)
-    email = Column(String, unique=True)  # nullable by default; mypy sees no types
+    email = Column(String, unique=True)  # nullable by default; the type checker sees no types
     is_active = Column(Boolean)
 
 

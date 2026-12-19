@@ -64,7 +64,6 @@ app = create_app(Settings())  # ValidationError lists every missing or invalid f
 
 ## Notes
 - `SecretStr` prints as `'**********'` in `repr`, logs, and tracebacks; call `get_secret_value()` only where the value is used (engine URL, JWT signing).
-- Enable the Pydantic mypy plugin (`plugins = ["pydantic.mypy"]` under `[tool.mypy]`) so `Settings()` without arguments and plain strings for `SecretStr` fields type-check.
 - Tests build `Settings(...)` with test values and pass it to `create_app`; no environment patching is needed (see `test-dependency-overrides`).
 - The FastAPI docs show `@lru_cache` on a `get_settings()` function. It works with `dependency_overrides`, but the cached instance can be imported from anywhere; constructing settings once in the entrypoint keeps them injected (see `coding-standards/design-no-global-singleton`).
 - `.env` is for local development only: keep it in `.gitignore` and commit a `.env.example` without values. In production, inject secrets as environment variables from the platform's secret store.
@@ -73,4 +72,3 @@ app = create_app(Settings())  # ValidationError lists every missing or invalid f
 ## References
 - [Pydantic - Settings Management](https://docs.pydantic.dev/latest/concepts/pydantic_settings/)
 - [FastAPI - Settings and Environment Variables](https://fastapi.tiangolo.com/advanced/settings/)
-- [Pydantic - mypy plugin](https://docs.pydantic.dev/latest/integrations/mypy/)
