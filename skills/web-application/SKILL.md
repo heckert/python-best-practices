@@ -224,4 +224,4 @@ async def client(
 
 - [coding-standards](../coding-standards/SKILL.md) - General Python rules; `validation-pydantic`, `design-dependency-injection`, `design-no-global-singleton`, and `error-no-silent-exceptions` underlie several rules here
 - [testing](../testing/SKILL.md) - pytest structure, fixtures, and mocking that endpoint tests still follow
-- [tooling](../tooling/SKILL.md) - ruff, mypy, and pytest configuration; ruff's `S` rules catch several issues covered here
+- [tooling](../tooling/SKILL.md) - uv, ruff, ty and pytest configuration; ruff's `S` rules catch several issues covered here

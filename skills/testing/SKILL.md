@@ -115,4 +115,4 @@ def test_reads_api_key(monkeypatch: pytest.MonkeyPatch) -> None:
 
 ## See Also
 
-- [tooling / test-pytest](../tooling/rules/test-pytest.md) - pytest configuration, fixtures setup, and coverage
+- [tooling](../tooling/SKILL.md) - pytest configuration, fixtures setup, and coverage
