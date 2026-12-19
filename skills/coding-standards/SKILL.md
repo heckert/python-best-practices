@@ -210,4 +210,4 @@ def full_name(self) -> str:
 
 ## See Also
 
-- [Recommended Tooling](tooling.md) - Tools to enforce these standards automatically (ruff, mypy, pytest, pyscn, uv)
+The `tooling` skill covers the tools that enforce these standards automatically (uv, ruff, ty and pytest).
