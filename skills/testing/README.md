@@ -17,7 +17,7 @@ This skill provides 12 rules across 4 categories:
 
 ```
 skills/testing/
-├── SKILL.md                  # Skill overview with the rule index
+├── SKILL.md                  # Skill overview with quick reference
 ├── metadata.json             # Metadata (version, description)
 ├── README.md                 # This file
 └── rules/

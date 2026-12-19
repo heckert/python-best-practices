@@ -21,7 +21,7 @@ This skill provides 13 rules across 8 categories:
 
 ```
 skills/data-science/
-├── SKILL.md                        # Skill overview with the rule index
+├── SKILL.md                        # Skill overview with quick reference
 ├── metadata.json                   # Metadata (version, description)
 ├── README.md                       # This file
 └── rules/
