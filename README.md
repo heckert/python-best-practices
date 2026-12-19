@@ -1,47 +1,56 @@
 # python-best-practices
 
-Python best practices skill for AI coding agents. Provides structured guidelines for writing high-quality, performant, and maintainable Python code.
+This is my adapted version of [ludo-technologies/python-best-practices](https://github.com/ludo-technologies/python-best-practices), which I use as my personal Claude Code skills for Python work. The skills give AI coding agents structured guidelines for writing high-quality, performant, and maintainable Python code.
+
+## Differences from upstream
+
+- **My own `tooling` skill.** The upstream `skills/tooling/` directory (seven rule files) is replaced by a single `SKILL.md` for my toolchain: uv, ruff, ty and pytest.
+- **Only my toolchain.** Upstream also recommends a different type checker and a code analysis tool. Those recommendations are removed: the tooling page in `coding-standards` is gone, rules that named a specific type checker where they meant any now say "the type checker", and the note recommending a type checker plugin for Pydantic is dropped. Two mentions remain on purpose: the table in the `tooling` skill that detects what an existing project uses, and a historical note about a deprecated SQLAlchemy plugin.
+- **All skills load from their description.** The `paths` restriction is removed from the frontmatter of every skill that had one, so a skill is available from the start of a session and not only after a matching file is opened.
+- **Two rules of my own.** `coding-standards` adds `style-imports`, which requires `import package.module as module` in place of `from` imports and three sorted import groups, and `design-module-per-topic`, which organises modules by topic instead of one class per module. The examples in all skills are rewritten to follow the import rule.
+- **`install.sh`.** Replaces the upstream `add-skills` install.
+
+The other rules are unchanged apart from the import style of their examples.
 
 ## Installation
 
-#### Recommended (No installation)
 ```bash
-uvx add-skills ludo-technologies/python-best-practices
+git clone https://github.com/heckert/python-best-practices.git
+cd python-best-practices
+./install.sh
 ```
-#### Alternative (if you use pipx)
 
-```bash
-pipx run add-skills ludo-technologies/python-best-practices
-```
+The script copies every directory under `skills/` to `~/.claude/skills/`. A skill it would overwrite is moved to a timestamped backup first (`~/.claude/skills-backup/<skill>.<timestamp>`), and skills that already match are left alone, so it is safe to run again.
 
 ## Skills
 
 ### coding-standards
 
-Python coding standards and best practices. 26 rules across 7 categories.
+Python coding standards and best practices. 28 rules across 8 categories.
 
 | Category | Impact | Rules |
 |----------|--------|-------|
 | **Error Handling** | CRITICAL | never swallow exceptions |
 | **Performance Optimization** | CRITICAL | list comprehension, generator expression, dict.get(), set lookup, str.join() |
 | **Async Processing** | HIGH | asyncio.gather, create_task, async context manager, semaphore |
-| **Design Principles** | HIGH | DRY/YAGNI/KISS, single responsibility, dependency injection, no global singleton, OCP, LSP, ISP, pure functions, early return |
+| **Design Principles** | HIGH | DRY/YAGNI/KISS, single responsibility, dependency injection, no global singleton, OCP, LSP, ISP, pure functions, early return, one module per topic |
 | **Documentation** | HIGH | Google style docstrings, type hints for public APIs |
+| **Code Style** | HIGH | import modules not names, three sorted import groups |
 | **Data Validation** | HIGH | Pydantic for boundary data validation |
 | **Object-Oriented Programming** | MEDIUM | composition over inheritance, dataclass, Protocol, property |
 
 ### tooling
 
-Python development tooling configuration. 7 rules across 6 categories.
+Python project tooling with uv, ruff, ty and pytest. A single `SKILL.md` with no separate rule files.
 
-| Category | Impact | Tools |
-|----------|--------|-------|
-| **Analysis** | HIGH | pyscn (dead code, clones, complexity) |
-| **Linting** | CRITICAL | ruff |
-| **Type Checking** | HIGH | mypy |
-| **Formatting** | HIGH | ruff format |
-| **Testing** | HIGH | pytest |
-| **Package Management** | MEDIUM | uv, pyproject.toml |
+| Area | Tool | Covers |
+|------|------|--------|
+| **Existing projects** | whatever the repository uses | detect the tooling already in place and use it instead of these defaults |
+| **Environments and dependencies** | uv | `uv add`, `uv sync`, `uv run`, lockfile, inline script dependencies |
+| **Configuration** | pyproject.toml | one baseline for all four tools |
+| **Linting and formatting** | ruff | rule selection, targeted suppression |
+| **Type checking** | ty | fixing rather than silencing, per-file overrides |
+| **Testing** | pytest | running tests, strict markers and config, coverage |
 
 ### testing
 
@@ -86,7 +95,7 @@ FastAPI web application best practices with SQLAlchemy 2.0, Alembic, and pydanti
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines on adding new rules.
+See [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines on adding new rules. Changes that are not specific to my setup belong in the [upstream repository](https://github.com/ludo-technologies/python-best-practices).
 
 ## License
 

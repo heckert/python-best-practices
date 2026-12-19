@@ -107,4 +107,4 @@ All examples share one invoice application. Models (`User`, `Invoice`, `InvoiceL
 
 ## Usage
 
-This skill is automatically applied when working with Alembic files (`alembic.ini`, `**/alembic/**`, `**/migrations/**`) or router modules (`**/routers/**`, `**/api/**`), and whenever the task involves a FastAPI backend, REST endpoints, SQLAlchemy, or authentication. It is not meant for Django or Flask projects.
+This skill has no path restriction. It is loaded from its description whenever the task involves a FastAPI backend, REST endpoints, SQLAlchemy or authentication. It is not meant for Django or Flask projects.

@@ -39,7 +39,8 @@ class UserManager:
 
 ## Good Example
 ```python
-from dataclasses import dataclass
+import dataclasses
+
 
 # Stateless collaborators: plain classes (no fields, so no @dataclass needed)
 class UserValidator:
@@ -55,20 +56,20 @@ class PasswordHasher:
         ...
 
 # Collaborators that carry dependencies: @dataclass removes __init__ boilerplate
-@dataclass
+@dataclasses.dataclass
 class UserRepository:
     db: Connection
 
     def save(self, user: User) -> None:
         self.db.execute("INSERT INTO users ...", (user.email, user.password_hash))
 
-@dataclass
+@dataclasses.dataclass
 class EmailService:
     smtp_host: str
 
     def send_welcome(self, email: str) -> None: ...
 
-@dataclass
+@dataclasses.dataclass
 class UserService:
     validator: UserValidator
     hasher: PasswordHasher

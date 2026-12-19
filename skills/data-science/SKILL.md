@@ -1,9 +1,6 @@
 ---
 name: data-science
 description: NumPy and pandas best practices for data science and ML code covering vectorization, DataFrame indexing and mutation under Copy-on-Write, dtypes, schema validation with pandera, reproducible randomness, transformation style, array typing, and numeric testing. Use when writing, reviewing, or refactoring code that uses numpy, pandas, DataFrames, ndarrays, Jupyter notebooks, or data pipelines, or when the user asks about pandas/numpy performance or idioms.
-paths:
-  - "**/*.ipynb"
-  - "**/notebooks/**"
 ---
 
 # Python Data Science
@@ -13,6 +10,8 @@ NumPy and pandas best practices for data science and ML code. Designed for AI ag
 Numeric code has idioms that differ from general Python: loops are the anti-pattern, data structures are immutable buffers, and dtypes are a design decision. Where a rule here overlaps a `coding-standards` rule, this skill takes precedence for array and DataFrame code.
 
 ## Categories
+
+Read the matching rule file before writing or reviewing code in its area.
 
 ### Vectorization [CRITICAL]
 Keep computation in compiled NumPy/pandas code instead of the Python interpreter.
@@ -112,18 +111,18 @@ embeddings = np.zeros((n, 768), dtype=np.float32)
 ### Schema Validation
 ```python
 import pandera.pandas as pa
-from pandera.typing import DataFrame, Series
+import pandera.typing as pa_typing
 
 
 class OrderSchema(pa.DataFrameModel):
-    order_id: Series[int] = pa.Field(unique=True)
-    price: Series[float] = pa.Field(ge=0)
+    order_id: pa_typing.Series[int] = pa.Field(unique=True)
+    price: pa_typing.Series[float] = pa.Field(ge=0)
 
     class Config:
         strict = True
 
 
-def load_orders(path: str) -> DataFrame[OrderSchema]:
+def load_orders(path: str) -> pa_typing.DataFrame[OrderSchema]:
     return OrderSchema.validate(pd.read_csv(path))
 ```
 
@@ -155,6 +154,7 @@ monthly = (
 ### Typing
 ```python
 import numpy.typing as npt
+
 
 def to_float32(values: npt.ArrayLike) -> npt.NDArray[np.float32]:
     return np.asarray(values, dtype=np.float32)

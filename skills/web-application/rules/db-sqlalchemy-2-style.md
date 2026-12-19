@@ -14,63 +14,70 @@ The models below are the ones every example in this skill uses.
 
 ## Bad Example
 ```python
-from sqlalchemy import Boolean, Column, Integer, String
-from sqlalchemy.orm import Session, declarative_base
+import sqlalchemy as sa
+import sqlalchemy.orm as orm
 
-Base = declarative_base()
+Base = orm.declarative_base()
 
 
 class User(Base):
     __tablename__ = "users"
 
-    id = Column(Integer, primary_key=True)
-    email = Column(String, unique=True)  # nullable by default; mypy sees no types
-    is_active = Column(Boolean)
+    id = sa.Column(sa.Integer, primary_key=True)
+    # nullable by default; the type checker sees no types
+    email = sa.Column(sa.String, unique=True)
+    is_active = sa.Column(sa.Boolean)
 
 
-def active_users(session: Session) -> list[User]:
+def active_users(session: orm.Session) -> list[User]:
     return session.query(User).filter(User.is_active == True).all()  # legacy
 ```
 
 ## Good Example
 ```python
 # app/models.py
-from datetime import datetime
+import datetime
 
-from sqlalchemy import DateTime, ForeignKey, MetaData, String, func, select
-from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
+import sqlalchemy as sa
+import sqlalchemy.ext.asyncio as sa_asyncio
+import sqlalchemy.orm as orm
 
 
-class Base(DeclarativeBase):
-    type_annotation_map = {datetime: DateTime(timezone=True)}
-    metadata = MetaData(naming_convention=NAMING_CONVENTION)  # db-migrations-alembic
+class Base(orm.DeclarativeBase):
+    type_annotation_map = {datetime.datetime: sa.DateTime(timezone=True)}
+    metadata = sa.MetaData(naming_convention=NAMING_CONVENTION)  # db-migrations-alembic
 
 
 class User(Base):
     __tablename__ = "users"
 
-    id: Mapped[int] = mapped_column(primary_key=True)
-    email: Mapped[str] = mapped_column(String(320), unique=True)  # NOT NULL from str
-    password_hash: Mapped[str]
-    display_name: Mapped[str | None] = mapped_column(String(100))  # NULL from | None
-    is_active: Mapped[bool] = mapped_column(default=True)
-    reset_token_hash: Mapped[str | None]
-    reset_token_expires_at: Mapped[datetime | None]
-    created_at: Mapped[datetime] = mapped_column(server_default=func.now())
-    last_login_at: Mapped[datetime | None]
+    id: orm.Mapped[int] = orm.mapped_column(primary_key=True)
+    # NOT NULL from str
+    email: orm.Mapped[str] = orm.mapped_column(sa.String(320), unique=True)
+    password_hash: orm.Mapped[str]
+    # NULL from | None
+    display_name: orm.Mapped[str | None] = orm.mapped_column(sa.String(100))
+    is_active: orm.Mapped[bool] = orm.mapped_column(default=True)
+    reset_token_hash: orm.Mapped[str | None]
+    reset_token_expires_at: orm.Mapped[datetime.datetime | None]
+    created_at: orm.Mapped[datetime.datetime] = orm.mapped_column(
+        server_default=sa.func.now()
+    )
+    last_login_at: orm.Mapped[datetime.datetime | None]
 
 
 class Invoice(Base):
     __tablename__ = "invoices"
 
-    id: Mapped[int] = mapped_column(primary_key=True)
-    owner_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
-    total_cents: Mapped[int]
-    paid_at: Mapped[datetime | None]
-    created_at: Mapped[datetime] = mapped_column(server_default=func.now())
-    owner: Mapped[User] = relationship(lazy="raise")  # see db-eager-loading
-    lines: Mapped[list["InvoiceLine"]] = relationship(
+    id: orm.Mapped[int] = orm.mapped_column(primary_key=True)
+    owner_id: orm.Mapped[int] = orm.mapped_column(sa.ForeignKey("users.id"), index=True)
+    total_cents: orm.Mapped[int]
+    paid_at: orm.Mapped[datetime.datetime | None]
+    created_at: orm.Mapped[datetime.datetime] = orm.mapped_column(
+        server_default=sa.func.now()
+    )
+    owner: orm.Mapped[User] = orm.relationship(lazy="raise")  # see db-eager-loading
+    lines: orm.Mapped[list["InvoiceLine"]] = orm.relationship(
         lazy="raise", cascade="all, delete-orphan"
     )
 
@@ -78,19 +85,21 @@ class Invoice(Base):
 class InvoiceLine(Base):
     __tablename__ = "invoice_lines"
 
-    id: Mapped[int] = mapped_column(primary_key=True)
-    invoice_id: Mapped[int] = mapped_column(ForeignKey("invoices.id"), index=True)
-    description: Mapped[str] = mapped_column(String(200))
-    amount_cents: Mapped[int]
+    id: orm.Mapped[int] = orm.mapped_column(primary_key=True)
+    invoice_id: orm.Mapped[int] = orm.mapped_column(
+        sa.ForeignKey("invoices.id"), index=True
+    )
+    description: orm.Mapped[str] = orm.mapped_column(sa.String(200))
+    amount_cents: orm.Mapped[int]
 
 
-async def active_users(session: AsyncSession, limit: int) -> list[User]:
-    stmt = select(User).where(User.is_active).order_by(User.id).limit(limit)
+async def active_users(session: sa_asyncio.AsyncSession, limit: int) -> list[User]:
+    stmt = sa.select(User).where(User.is_active).order_by(User.id).limit(limit)
     return list(await session.scalars(stmt))
 
 
-async def find_by_email(session: AsyncSession, email: str) -> User | None:
-    return await session.scalar(select(User).where(User.email == email))
+async def find_by_email(session: sa_asyncio.AsyncSession, email: str) -> User | None:
+    return await session.scalar(sa.select(User).where(User.email == email))
 ```
 
 ## Notes

@@ -39,6 +39,7 @@ area = circle.get_area()
 ```python
 import math
 
+
 class Circle:
     def __init__(self, radius: float) -> None:
         self.radius = radius  # go through the setter so validation runs
@@ -79,13 +80,14 @@ class User:
         return f"{self.first} {self.last}"
 
 # Using cached_property for expensive computations
-from functools import cached_property
+import functools
+
 
 class DataAnalysis:
     def __init__(self, data: list[float]) -> None:
         self.data = data
 
-    @cached_property
+    @functools.cached_property
     def statistics(self) -> dict[str, float]:
         """Computed once and cached."""
         return {

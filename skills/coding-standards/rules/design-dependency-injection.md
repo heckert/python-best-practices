@@ -29,6 +29,7 @@ class OrderProcessor:
 ```python
 from typing import Protocol
 
+
 class Database(Protocol):
     def save(self, order: Order) -> None: ...
 
@@ -36,7 +37,7 @@ class EmailService(Protocol):
     def send_confirmation(self, email: str) -> None: ...
 
 class PaymentGateway(Protocol):
-    def charge(self, amount: Decimal) -> None: ...
+    def charge(self, amount: decimal.Decimal) -> None: ...
 
 class OrderProcessor:
     def __init__(
@@ -63,9 +64,9 @@ processor = OrderProcessor(
 
 # Testing with mocks
 def test_order_processing() -> None:
-    mock_db = Mock(spec=Database)
-    mock_email = Mock(spec=EmailService)
-    mock_payment = Mock(spec=PaymentGateway)
+    mock_db = mock.Mock(spec=Database)
+    mock_email = mock.Mock(spec=EmailService)
+    mock_payment = mock.Mock(spec=PaymentGateway)
 
     processor = OrderProcessor(mock_db, mock_email, mock_payment)
     processor.process(test_order)

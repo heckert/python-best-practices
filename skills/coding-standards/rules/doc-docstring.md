@@ -27,12 +27,12 @@ class InvoiceService:
 
 ## Good Example
 ```python
-from decimal import Decimal
+import decimal
 
 
 def charge(
     customer: Customer,
-    amount: Decimal,
+    amount: decimal.Decimal,
     currency: str,
     capture: bool = True,
 ) -> Charge:

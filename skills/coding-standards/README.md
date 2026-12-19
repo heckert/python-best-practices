@@ -4,15 +4,16 @@ A comprehensive collection of Python coding standards and best practices, design
 
 ## Overview
 
-This skill provides 26 rules across 7 categories:
+This skill provides 28 rules across 8 categories:
 
 | Category | Prefix | Impact | Rules |
 |----------|--------|--------|-------|
 | Error Handling | `error-` | CRITICAL | 1 |
 | Performance Optimization | `perf-` | CRITICAL | 5 |
 | Async Processing | `async-` | HIGH | 4 |
-| Design Principles | `design-`, `solid-` | HIGH | 9 |
+| Design Principles | `design-`, `solid-` | HIGH | 10 |
 | Documentation | `doc-` | HIGH | 2 |
+| Code Style | `style-` | HIGH | 1 |
 | Data Validation | `validation-` | HIGH | 1 |
 | Object-Oriented Programming | `oop-` | MEDIUM | 4 |
 
@@ -32,6 +33,7 @@ skills/coding-standards/
     ├── design-*.md       # Design principles rules
     ├── solid-*.md        # SOLID principles rules
     ├── doc-*.md          # Documentation rules
+    ├── style-*.md        # Code style rules
     ├── validation-*.md   # Data validation rules
     └── oop-*.md          # OOP rules
 ```
@@ -64,10 +66,14 @@ skills/coding-standards/
 - `solid-isp` - Interface Segregation Principle
 - `design-pure-functions` - Prefer pure functions without side effects
 - `design-early-return` - Reduce nesting with early returns
+- `design-module-per-topic` - One module per cohesive topic, not one class per module
 
 ### Documentation (HIGH)
 - `doc-docstring` - Document public APIs with Google style docstrings
 - `doc-type-hints` - Require type hints for public APIs
+
+### Code Style (HIGH)
+- `style-imports` - Import modules, not names; three sorted import groups
 
 ### Data Validation (HIGH)
 - `validation-pydantic` - Use Pydantic for boundary data validation
@@ -80,7 +86,7 @@ skills/coding-standards/
 
 ## Usage
 
-This skill is automatically applied when working with Python files (`**/*.py`) and Python configuration files (`pyproject.toml`, `setup.py`, `requirements*.txt`).
+This skill has no path restriction. It is loaded from its description whenever Python code is written, reviewed or refactored.
 
 ## Rule Format
 
@@ -96,6 +102,6 @@ Each rule follows a consistent format:
 
 To add a new rule:
 1. Copy `rules/_template.md`
-2. Use the appropriate prefix (`error-`, `perf-`, `async-`, `design-`, `solid-`, `doc-`, `validation-`, `oop-`)
+2. Use the appropriate prefix (`error-`, `perf-`, `async-`, `design-`, `solid-`, `doc-`, `style-`, `validation-`, `oop-`)
 3. Follow the existing format
 4. Update `_sections.md` and `SKILL.md`

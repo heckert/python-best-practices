@@ -50,6 +50,7 @@ Covers SOLID principles, dependency injection, pure functions, and other princip
 - `solid-isp` - Interface Segregation Principle
 - `design-pure-functions` - Prefer pure functions without side effects
 - `design-early-return` - Reduce nesting with early returns
+- `design-module-per-topic` - One module per cohesive topic, not one class per module
 
 ## Documentation (doc)
 **Impact:** HIGH
@@ -60,6 +61,15 @@ Covers docstrings, type annotations, and API documentation practices that help h
 **Rules:**
 - `doc-docstring` - Document public APIs with Google style docstrings
 - `doc-type-hints` - Require type hints for public APIs
+
+## Code Style (style)
+**Impact:** HIGH
+
+Conventions that keep the origin of every name visible.
+Covers how modules are imported and how imports are grouped and ordered.
+
+**Rules:**
+- `style-imports` - Import modules, not names; three sorted import groups
 
 ## Data Validation (validation)
 **Impact:** HIGH

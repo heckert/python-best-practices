@@ -2,13 +2,13 @@
 title: Annotate Arrays and Frames with Precise Types
 impact: MEDIUM
 impactDescription: Type checkers catch dtype misuse; signatures document what a function accepts
-tags: [numpy, pandas, typing, type-hints, mypy]
+tags: [numpy, pandas, typing, type-hints, type-checking]
 ---
 
 # Annotate Arrays and Frames with Precise Types [MEDIUM]
 
 ## Description
-`coding-standards/doc-type-hints` requires type hints on public APIs; for numeric code the useful information is *what kind* of array. `np.ndarray` alone says nothing about element type, and a bare `pd.DataFrame` says nothing about columns. Use `numpy.typing.NDArray[dtype]` for arrays, `ArrayLike` for inputs you will normalize with `np.asarray`, and `pandas-stubs` plus pandera `DataFrame[Schema]` hints for frames, so mypy and readers can see the contract.
+`coding-standards/doc-type-hints` requires type hints on public APIs; for numeric code the useful information is *what kind* of array. `np.ndarray` alone says nothing about element type, and a bare `pd.DataFrame` says nothing about columns. Use `numpy.typing.NDArray[dtype]` for arrays, `ArrayLike` for inputs you will normalize with `np.asarray`, and `pandas-stubs` plus pandera `DataFrame[Schema]` hints for frames, so the type checker and readers can see the contract.
 
 ## Bad Example
 ```python
@@ -32,9 +32,9 @@ def load_matrix(path) -> np.ndarray:  # dtype? shape?
 ```python
 import numpy as np
 import numpy.typing as npt
-from pandera.typing import DataFrame
+import pandera.typing as pa_typing
 
-from .schemas import CustomerSchema
+import analytics.schemas as schemas
 
 
 def cosine_similarity(
@@ -50,7 +50,9 @@ def to_float32(values: npt.ArrayLike) -> npt.NDArray[np.float32]:
     return np.asarray(values, dtype=np.float32)
 
 
-def top_customers(df: DataFrame[CustomerSchema], n: int) -> DataFrame[CustomerSchema]:
+def top_customers(
+    df: pa_typing.DataFrame[schemas.CustomerSchema], n: int
+) -> pa_typing.DataFrame[schemas.CustomerSchema]:
     return df.nlargest(n, "revenue")
 
 
@@ -60,10 +62,10 @@ def load_matrix(path: str) -> npt.NDArray[np.float32]:
 ```
 
 ## Notes
-- `NDArray[np.float64]` is `np.ndarray[Any, np.dtype[np.float64]]`; the shape parameter is unchecked by mypy, so document expected shape in the docstring (`(n_samples, n_features)`).
+- `NDArray[np.float64]` is `np.ndarray[Any, np.dtype[np.float64]]`; the shape parameter is unchecked by the type checker, so document expected shape in the docstring (`(n_samples, n_features)`).
 - Return plain `float`/`int` (via `float(...)`) for scalar results: NumPy's stubs infer `ndarray` for most reductions and operator chains, so annotating `-> np.float64` fails type checking and leaks NumPy scalars to callers.
 - Use `npt.ArrayLike` for parameters and `NDArray[...]` for return types: be liberal in what you accept, precise in what you return.
-- Install `pandas-stubs` as a dev dependency; without it most of pandas is `Any` to mypy.
+- Install `pandas-stubs` as a dev dependency; without it most of pandas is `Any` to the type checker.
 - Prefer `np.floating[Any]` / `np.integer[Any]` over concrete widths when a function genuinely works for any float or int dtype.
 - For frames, a pandera `DataFrameModel` doubles as the type hint and the runtime validator (see `schema-pandera`); do not maintain a separate `TypedDict` of columns.
 

@@ -12,19 +12,23 @@ A request that changes data should succeed or fail as one transaction. Helpers t
 
 ## Bad Example
 ```python
-async def get_session(request: Request) -> AsyncIterator[AsyncSession]:
+async def get_session(
+    request: fastapi.Request,
+) -> AsyncIterator[sa_asyncio.AsyncSession]:
     async with request.app.state.sessionmaker() as session:
         yield session
         await session.commit()  # runs after the response; failures are invisible
 
 
-async def add_line(session: AsyncSession, invoice: Invoice, line: LineCreate) -> None:
+async def add_line(
+    session: sa_asyncio.AsyncSession, invoice: Invoice, line: LineCreate
+) -> None:
     invoice.lines.append(InvoiceLine(**line.model_dump()))
     await session.commit()  # commits in the middle of the use case
 
 
 async def add_lines(
-    session: AsyncSession, invoice: Invoice, lines: list[LineCreate]
+    session: sa_asyncio.AsyncSession, invoice: Invoice, lines: list[LineCreate]
 ) -> None:
     for line in lines:
         await add_line(session, invoice, line)  # line 3 fails: lines 1 and 2 are saved
@@ -32,7 +36,9 @@ async def add_lines(
 
 ## Good Example
 ```python
-async def get_session(request: Request) -> AsyncIterator[AsyncSession]:
+async def get_session(
+    request: fastapi.Request,
+) -> AsyncIterator[sa_asyncio.AsyncSession]:
     async with request.app.state.sessionmaker() as session:
         yield session  # no commit here; closing rolls back anything uncommitted
 
@@ -42,7 +48,10 @@ def add_line(invoice: Invoice, line: LineCreate) -> None:
 
 
 async def add_lines(
-    session: AsyncSession, owner_id: int, invoice_id: int, lines: list[LineCreate]
+    session: sa_asyncio.AsyncSession,
+    owner_id: int,
+    invoice_id: int,
+    lines: list[LineCreate],
 ) -> Invoice:
     invoice = await get_owned_invoice(session, owner_id=owner_id, invoice_id=invoice_id)
     for line in lines:
@@ -51,10 +60,12 @@ async def add_lines(
     return invoice
 
 
-router = APIRouter(prefix="/invoices", dependencies=[Depends(get_current_user)])
+router = fastapi.APIRouter(
+    prefix="/invoices", dependencies=[fastapi.Depends(get_current_user)]
+)
 
 
-@router.post("/{invoice_id}/lines", status_code=status.HTTP_201_CREATED)
+@router.post("/{invoice_id}/lines", status_code=fastapi.status.HTTP_201_CREATED)
 async def create_lines(
     invoice_id: int, body: list[LineCreate], user: CurrentUser, session: SessionDep
 ) -> InvoiceRead:

@@ -12,7 +12,7 @@ Authentication says who the caller is; authorization decides whether they may to
 
 ## Bad Example
 ```python
-router = APIRouter(prefix="/invoices")
+router = fastapi.APIRouter(prefix="/invoices")
 
 
 @router.get("/{invoice_id}")
@@ -21,7 +21,7 @@ async def read_invoice(
 ) -> InvoiceRead:
     invoice = await session.get(Invoice, invoice_id)  # any user can read any invoice
     if invoice is None:
-        raise HTTPException(status_code=404)
+        raise fastapi.HTTPException(status_code=404)
     return InvoiceRead.model_validate(invoice)
 
 
@@ -33,16 +33,18 @@ async def delete_invoice(
 
 ## Good Example
 ```python
-router = APIRouter(prefix="/invoices", dependencies=[Depends(get_current_user)])
+router = fastapi.APIRouter(
+    prefix="/invoices", dependencies=[fastapi.Depends(get_current_user)]
+)
 
 
 async def get_owned_invoice(
-    session: AsyncSession, owner_id: int, invoice_id: int
+    session: sa_asyncio.AsyncSession, owner_id: int, invoice_id: int
 ) -> Invoice:
     invoice = await session.scalar(
-        select(Invoice)
+        sa.select(Invoice)
         .where(Invoice.id == invoice_id, Invoice.owner_id == owner_id)
-        .options(selectinload(Invoice.lines))
+        .options(orm.selectinload(Invoice.lines))
     )
     if invoice is None:
         raise NotFoundError("Invoice")  # same answer for "missing" and "not yours"
@@ -57,7 +59,7 @@ async def read_invoice(
     return InvoiceRead.model_validate(invoice)
 
 
-@router.delete("/{invoice_id}", status_code=status.HTTP_204_NO_CONTENT)
+@router.delete("/{invoice_id}", status_code=fastapi.status.HTTP_204_NO_CONTENT)
 async def delete_invoice(
     invoice_id: int, user: CurrentUser, session: SessionDep
 ) -> None:

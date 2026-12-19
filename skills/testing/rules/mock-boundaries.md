@@ -12,7 +12,7 @@ Mock only what your code does not own: network calls, databases, clocks, file sy
 
 ## Bad Example
 ```python
-def test_order_total(mocker: MockerFixture) -> None:
+def test_order_total(mocker: pytest_mock.MockerFixture) -> None:
     # Mocks internal logic: the real calculation is never executed
     mocker.patch("app.orders.calculate_subtotal", return_value=100)
     mocker.patch("app.orders.calculate_tax", return_value=10)
@@ -32,7 +32,7 @@ def test_order_total() -> None:
     assert order.total() == 110  # 100 + 10% tax
 
 
-def test_order_is_persisted(mocker: MockerFixture) -> None:
+def test_order_is_persisted(mocker: pytest_mock.MockerFixture) -> None:
     # Mock the external boundary (database), run the real logic
     save = mocker.patch("app.orders.repository.save", autospec=True)
 

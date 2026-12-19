@@ -31,24 +31,26 @@ def peek_user_id(token: str) -> int:
 
 ## Good Example
 ```python
-from datetime import datetime, timedelta
+import datetime
 from typing import Annotated
 
+import fastapi
+import fastapi.security as security
 import jwt
-from fastapi import Depends, HTTPException, status
-from fastapi.security import OAuth2PasswordBearer
 
 ALGORITHM = "HS256"
-oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/auth/token")
+oauth2_scheme = security.OAuth2PasswordBearer(tokenUrl="/auth/token")
 
 
-def create_access_token(user_id: int, settings: Settings, now: datetime) -> str:
+def create_access_token(
+    user_id: int, settings: Settings, now: datetime.datetime
+) -> str:
     claims = {
         "sub": str(user_id),
         "iss": settings.jwt_issuer,
         "aud": settings.jwt_audience,
         "iat": now,
-        "exp": now + timedelta(minutes=settings.access_token_ttl_minutes),
+        "exp": now + datetime.timedelta(minutes=settings.access_token_ttl_minutes),
     }
     return jwt.encode(
         claims, settings.jwt_secret.get_secret_value(), algorithm=ALGORITHM
@@ -68,12 +70,12 @@ def decode_access_token(token: str, settings: Settings) -> int:
 
 
 async def get_current_user(
-    token: Annotated[str, Depends(oauth2_scheme)],
+    token: Annotated[str, fastapi.Depends(oauth2_scheme)],
     session: SessionDep,
     settings: SettingsDep,
 ) -> User:
-    unauthorized = HTTPException(
-        status_code=status.HTTP_401_UNAUTHORIZED,
+    unauthorized = fastapi.HTTPException(
+        status_code=fastapi.status.HTTP_401_UNAUTHORIZED,
         detail="Invalid credentials",
         headers={"WWW-Authenticate": "Bearer"},
     )
@@ -88,7 +90,7 @@ async def get_current_user(
     return user
 
 
-CurrentUser = Annotated[User, Depends(get_current_user)]
+CurrentUser = Annotated[User, fastapi.Depends(get_current_user)]
 ```
 
 ## Notes

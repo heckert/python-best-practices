@@ -32,40 +32,46 @@ class User:
 
 ## Good Example
 ```python
-from dataclasses import dataclass, field
+import dataclasses
 
-@dataclass
+
+@dataclasses.dataclass
 class User:
     name: str
     email: str
     age: int
 
+
 # Mutable defaults: use default_factory, NEVER a literal
-@dataclass
+@dataclasses.dataclass
 class Cart:
     # items: list[Item] = []        # raises ValueError at class definition time
-    items: list[Item] = field(default_factory=list)  # correct: fresh list per instance
+    # correct: fresh list per instance
+    items: list[Item] = dataclasses.field(default_factory=list)
+
 
 # With defaults and computed fields
-@dataclass
+@dataclasses.dataclass
 class Order:
     items: list[Item]
     customer_id: str
     discount: float = 0.0
     # init=False keeps it out of __init__; repr=False hides the internal field
-    _total: float = field(init=False, repr=False)
+    _total: float = dataclasses.field(init=False, repr=False)
 
     def __post_init__(self) -> None:
         self._total = sum(item.price for item in self.items) * (1 - self.discount)
 
+
 # Immutable dataclass
-@dataclass(frozen=True)
+@dataclasses.dataclass(frozen=True)
 class Point:
     x: float
     y: float
 
+
 # With slots for memory efficiency (Python 3.10+)
-@dataclass(slots=True)
+@dataclasses.dataclass(slots=True)
 class Coordinate:
     lat: float
     lon: float

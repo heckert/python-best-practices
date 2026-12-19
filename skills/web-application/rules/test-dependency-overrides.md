@@ -12,24 +12,25 @@ Patching module attributes breaks when code moves and often has no effect: `Anno
 
 ## Bad Example
 ```python
-from unittest.mock import AsyncMock, patch
+import unittest.mock as mock
 
-from fastapi.testclient import TestClient
+import fastapi.testclient as testclient
 
-from app.asgi import app  # global app built from the real environment
+import app.asgi as asgi  # global app built from the real environment
 
 
 def test_read_invoice() -> None:
     with (
-        patch(
+        mock.patch(
             "app.routers.invoices.get_owned_invoice",
-            AsyncMock(return_value=FAKE_INVOICE),
+            mock.AsyncMock(return_value=FAKE_INVOICE),
         ),
-        patch(
-            "app.security.get_current_user", AsyncMock(return_value=FAKE_USER)
-        ),  # no effect
+        # no effect
+        mock.patch(
+            "app.security.get_current_user", mock.AsyncMock(return_value=FAKE_USER)
+        ),
     ):
-        response = TestClient(app).get("/invoices/1")
+        response = testclient.TestClient(asgi.app).get("/invoices/1")
     assert response.status_code == 200  # fails with 401, or passes for the wrong reason
 ```
 
@@ -39,31 +40,30 @@ def test_read_invoice() -> None:
 from collections.abc import AsyncIterator
 
 import httpx
+import pydantic
 import pytest
-from pydantic import SecretStr
 
 
 @pytest.fixture
 def settings() -> Settings:
     return Settings(
-        database_url=SecretStr(
-            "postgresql+asyncpg://unused"
-        ),  # session is overridden below
-        jwt_secret=SecretStr("test-secret-test-secret-test-secret"),
+        # session is overridden below
+        database_url=pydantic.SecretStr("postgresql+asyncpg://unused"),
+        jwt_secret=pydantic.SecretStr("test-secret-test-secret-test-secret"),
         jwt_issuer="https://api.test",
         jwt_audience="api.test",
         payments_base_url="https://payments.test",
-        payments_api_key=SecretStr("test-key"),
+        payments_api_key=pydantic.SecretStr("test-key"),
     )
 
 
 @pytest.fixture
 async def client(
-    session: AsyncSession, settings: Settings
+    session: sa_asyncio.AsyncSession, settings: Settings
 ) -> AsyncIterator[httpx.AsyncClient]:
     app = create_app(settings)
 
-    async def override_session() -> AsyncIterator[AsyncSession]:
+    async def override_session() -> AsyncIterator[sa_asyncio.AsyncSession]:
         yield session  # per-test transaction, see test-db-rollback
 
     def fake_payments(request: httpx.Request) -> httpx.Response:

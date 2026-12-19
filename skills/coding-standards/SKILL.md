@@ -1,11 +1,6 @@
 ---
 name: coding-standards
-description: Python coding standards and best practices covering error handling, performance optimization, async patterns, SOLID design principles, documentation, data validation, and object-oriented programming. Use when writing, reviewing, or refactoring Python code, or when the user asks about Python style, design, or best practices.
-paths:
-  - "**/*.py"
-  - "pyproject.toml"
-  - "setup.py"
-  - "requirements*.txt"
+description: Python coding standards and best practices covering error handling, performance optimization, async patterns, SOLID design principles, import style, module organization, documentation, data validation, and object-oriented programming. Use when writing, reviewing, or refactoring Python code, or when the user asks about Python style, design, or best practices.
 ---
 
 # Python Coding Standards
@@ -13,6 +8,8 @@ paths:
 A comprehensive collection of Python coding standards and best practices. Designed for AI agents and LLMs to generate high-quality, performant, and maintainable Python code.
 
 ## Categories
+
+Read the matching rule file before writing or reviewing code in its area.
 
 ### Error Handling [CRITICAL]
 Prevent failures from being hidden or reported as successful outcomes.
@@ -56,6 +53,7 @@ Software design principles for maintainability and extensibility.
 | [solid-isp](rules/solid-isp.md) | Interface Segregation Principle |
 | [design-pure-functions](rules/design-pure-functions.md) | Prefer pure functions without side effects |
 | [design-early-return](rules/design-early-return.md) | Reduce nesting with early returns |
+| [design-module-per-topic](rules/design-module-per-topic.md) | One module per cohesive topic, not one class per module |
 
 ### Documentation [HIGH]
 Documentation standards for public API clarity and machine-checkable contracts.
@@ -64,6 +62,13 @@ Documentation standards for public API clarity and machine-checkable contracts.
 |------|-------------|
 | [doc-docstring](rules/doc-docstring.md) | Document public APIs with Google style docstrings |
 | [doc-type-hints](rules/doc-type-hints.md) | Require type hints for public APIs |
+
+### Code Style [HIGH]
+Conventions that keep the origin of every name visible.
+
+| Rule | Description |
+|------|-------------|
+| [style-imports](rules/style-imports.md) | `import package.module as module`, no `from` imports; three sorted import groups |
 
 ### Data Validation [HIGH]
 Validation patterns for data crossing trust boundaries.
@@ -181,19 +186,31 @@ def create_user(email: str, name: str) -> User:
     return user_repository.create(email=email, name=name)
 ```
 
+### Import Patterns
+```python
+import pathlib
+from typing import Any
+
+import httpx
+import sqlalchemy.orm as orm
+
+import invoicing.core.models as models  # then models.Invoice, never a from import
+```
+
 ### Validation Patterns
 ```python
-from pydantic import BaseModel, EmailStr, Field
+import pydantic
 
-class CreateUserRequest(BaseModel):
-    email: EmailStr
-    age: int = Field(ge=0, le=150)
+
+class CreateUserRequest(pydantic.BaseModel):
+    email: pydantic.EmailStr
+    age: int = pydantic.Field(ge=0, le=150)
 ```
 
 ### OOP Patterns
 ```python
 # Dataclass
-@dataclass
+@dataclasses.dataclass
 class User:
     name: str
     email: str
@@ -210,4 +227,4 @@ def full_name(self) -> str:
 
 ## See Also
 
-- [Recommended Tooling](tooling.md) - Tools to enforce these standards automatically (ruff, mypy, pytest, pyscn, uv)
+The `tooling` skill covers the tools that enforce these standards automatically (uv, ruff, ty and pytest).

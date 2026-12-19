@@ -16,10 +16,10 @@ The `create_app` below is the complete factory; other rules show only the part t
 ```python
 # app/main.py
 # reads the environment and builds a pool at import time
-engine = create_async_engine(os.environ["DATABASE_URL"])
+engine = sa_asyncio.create_async_engine(os.environ["DATABASE_URL"])
 http_client = httpx.AsyncClient()  # never closed
 
-app = FastAPI()
+app = fastapi.FastAPI()
 
 
 @app.on_event("startup")  # deprecated
@@ -31,24 +31,26 @@ async def startup() -> None:
 ## Good Example
 ```python
 # app/main.py
+import contextlib
 from collections.abc import AsyncIterator
-from contextlib import asynccontextmanager
 
+import fastapi
+import fastapi.middleware.cors as cors
 import httpx
-from fastapi import FastAPI
-from fastapi.middleware.cors import CORSMiddleware
-from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
+import sqlalchemy.ext.asyncio as sa_asyncio
 
-from app.config import Settings
-from app.errors import add_exception_handlers
-from app.observability import add_request_id_middleware
-from app.routers import auth, invoices, users
+import app.config as config
+import app.errors as errors
+import app.observability as observability
+import app.routers.auth as auth
+import app.routers.invoices as invoices
+import app.routers.users as users
 
 
-def create_app(settings: Settings) -> FastAPI:
-    @asynccontextmanager
-    async def lifespan(app: FastAPI) -> AsyncIterator[None]:
-        engine = create_async_engine(
+def create_app(settings: config.Settings) -> fastapi.FastAPI:
+    @contextlib.asynccontextmanager
+    async def lifespan(app: fastapi.FastAPI) -> AsyncIterator[None]:
+        engine = sa_asyncio.create_async_engine(
             settings.database_url.get_secret_value(), pool_pre_ping=True
         )
         payments_api_key = settings.payments_api_key.get_secret_value()
@@ -59,7 +61,7 @@ def create_app(settings: Settings) -> FastAPI:
                 limits=httpx.Limits(max_connections=50),
                 headers={"Authorization": f"Bearer {payments_api_key}"},
             ) as payments_client:
-                app.state.sessionmaker = async_sessionmaker(
+                app.state.sessionmaker = sa_asyncio.async_sessionmaker(
                     engine, expire_on_commit=False
                 )
                 app.state.payments_client = payments_client
@@ -67,17 +69,17 @@ def create_app(settings: Settings) -> FastAPI:
         finally:
             await engine.dispose()
 
-    app = FastAPI(lifespan=lifespan)
+    app = fastapi.FastAPI(lifespan=lifespan)
     app.state.settings = settings
     app.add_middleware(
-        CORSMiddleware,
+        cors.CORSMiddleware,
         allow_origins=settings.cors_origins,
         allow_credentials=True,
         allow_methods=["GET", "POST", "PATCH", "DELETE"],
         allow_headers=["Authorization", "Content-Type"],
     )
-    add_request_id_middleware(app)
-    add_exception_handlers(app)
+    observability.add_request_id_middleware(app)
+    errors.add_exception_handlers(app)
     app.include_router(auth.router)
     app.include_router(users.router)
     app.include_router(invoices.router)
@@ -86,10 +88,10 @@ def create_app(settings: Settings) -> FastAPI:
 
 ```python
 # app/asgi.py: entrypoint for `fastapi run app/asgi.py` or `uvicorn app.asgi:app`
-from app.config import Settings
-from app.main import create_app
+import app.config as config
+import app.main as main
 
-app = create_app(Settings())
+app = main.create_app(config.Settings())
 ```
 
 ## Notes

@@ -12,9 +12,9 @@ tags: [database, alembic, migrations, schema, deployment]
 
 ## Bad Example
 ```python
-@asynccontextmanager
-async def lifespan(app: FastAPI) -> AsyncIterator[None]:
-    engine = create_async_engine(settings.database_url.get_secret_value())
+@contextlib.asynccontextmanager
+async def lifespan(app: fastapi.FastAPI) -> AsyncIterator[None]:
+    engine = sa_asyncio.create_async_engine(settings.database_url.get_secret_value())
     async with engine.begin() as conn:
         # new columns never reach existing tables
         await conn.run_sync(Base.metadata.create_all)
@@ -23,7 +23,9 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
 
 # A one-off fix nobody can reproduce
 async with engine.begin() as conn:
-    await conn.execute(text("ALTER TABLE users ADD COLUMN last_login_at timestamptz"))
+    await conn.execute(
+        sa.text("ALTER TABLE users ADD COLUMN last_login_at timestamptz")
+    )
 ```
 
 ## Good Example
@@ -38,20 +40,20 @@ NAMING_CONVENTION = {
 }
 
 
-class Base(DeclarativeBase):  # full model in db-sqlalchemy-2-style
-    metadata = MetaData(naming_convention=NAMING_CONVENTION)
+class Base(orm.DeclarativeBase):  # full model in db-sqlalchemy-2-style
+    metadata = sa.MetaData(naming_convention=NAMING_CONVENTION)
 ```
 
 ```python
 # migrations/env.py, created by `alembic init -t async migrations`
 import os
 
-from app.models import Base
+import app.models as models
 
 # configparser treats % as interpolation, so escape it in URL-encoded passwords
 database_url = os.environ["APP_DATABASE_URL"].replace("%", "%%")
 config.set_main_option("sqlalchemy.url", database_url)
-target_metadata = Base.metadata
+target_metadata = models.Base.metadata
 ```
 
 ```bash

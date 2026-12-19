@@ -1,130 +1,188 @@
 ---
 name: tooling
-description: Python development tooling configuration and best practices for ruff, mypy, pytest, pyscn, and uv. Use when setting up a Python project, configuring linters, formatters, type checkers, or test frameworks, or when editing pyproject.toml or tool config files.
-paths:
-  - "**/*.py"
-  - "pyproject.toml"
-  - "mypy.ini"
-  - "ruff.toml"
+description: Python project tooling with uv, ruff, ty and pytest. Use when setting up a Python project, adding or removing dependencies, running or configuring linting, formatting, type checking or tests, or editing pyproject.toml.
 ---
 
 # Python Tooling
 
-A comprehensive guide to Python development tools. Configuration best practices for analysis, linters, type checkers, formatters, test frameworks, and package managers.
+How to set up and run the toolchain around Python code: uv for environments
+and dependencies, ruff for linting and formatting, ty for type checking,
+pytest for tests.
 
-## Why These Tools Matter
+## 1. Use what the project already has
 
-To write high-quality Python code, we recommend adopting these tools:
+Before running or configuring anything, find out what the repository uses.
+Existing tooling always wins over the defaults in this skill.
 
-- **pyscn** - Detect dead code, duplicates, and circular dependencies to prevent technical debt
-- **ruff** - Catch bugs and style violations early with fast static analysis
-- **mypy** - Find errors before runtime with type checking, also improves IDE completion
-- **pytest** - Build confidence in changes with reliable tests
-- **uv** - Improve developer experience with fast dependency management
+| Signal in the repository | Means |
+|--------------------------|-------|
+| `uv.lock` | uv project: use `uv add`, `uv sync`, `uv run` |
+| `poetry.lock`, `[tool.poetry]` | Poetry: use `poetry add`, `poetry run` |
+| `requirements*.txt` only | pip with a virtual environment |
+| `[tool.mypy]`, `mypy.ini`, `pyrightconfig.json` | that type checker, not ty |
+| `[tool.black]`, `.flake8`, `[tool.isort]` | those tools, not ruff |
+| `Makefile`, `justfile`, `noxfile.py`, `tox.ini` | the project's own commands |
+| `.pre-commit-config.yaml`, `.github/workflows/` | what counts as passing |
 
-Integrating these into CI/CD reduces code review burden and maintains consistent quality.
+- Run the project's own check commands (README, Makefile, CI workflow) rather
+  than inventing new ones.
+- Never migrate a project from one tool to another unless asked.
+- If a tool is not set up, say so. Do not add it silently.
 
-## Categories
+The rest of this skill applies to new projects, or to a missing tool that the
+user agreed to add.
 
-### Analysis [HIGH]
-Structural code analysis for quality assessment.
+## 2. uv: environments and dependencies
 
-| Rule | Description |
-|------|-------------|
-| [analysis-pyscn](rules/analysis-pyscn.md) | Dead code, clones, dependencies, complexity with pyscn |
+```bash
+uv init myproject            # application
+uv init --lib myproject      # library with src/ layout and build backend
+uv add httpx                 # runtime dependency
+uv add --dev pytest ruff ty  # development dependency ([dependency-groups].dev)
+uv remove httpx
+uv sync                      # make .venv match uv.lock (dev group included)
+uv run pytest                # run inside the project environment
+uv lock --upgrade-package httpx
+uv python pin 3.13           # writes .python-version
+```
 
-### Linting [CRITICAL]
-Static code analysis with ruff for consistent, high-quality code.
+- Change dependencies with `uv add` / `uv remove`, not by editing the lists in
+  `pyproject.toml` by hand and not with `pip install` or `uv pip install`.
+  Those bypass the lockfile.
+- Run everything through `uv run`. Do not activate the virtual environment or
+  call a bare `python` / `pytest`.
+- Commit `uv.lock`. In CI use `uv sync --locked` so a stale lockfile fails.
+- For a one-off tool that the project does not depend on: `uvx <tool>`.
+- For a standalone script, declare dependencies inline (PEP 723) instead of
+  creating a project:
 
-| Rule | Description |
-|------|-------------|
-| [lint-ruff](rules/lint-ruff.md) | Fast, comprehensive linting with ruff |
+```bash
+uv add --script report.py pandas
+uv run report.py
+```
 
-### Type Checking [HIGH]
-Static type checking with mypy for type safety and better IDE support.
+## 3. Baseline pyproject.toml
 
-| Rule | Description |
-|------|-------------|
-| [type-mypy](rules/type-mypy.md) | Static type checking with mypy |
-
-### Formatting [HIGH]
-Consistent code formatting with ruff format and import sorting.
-
-| Rule | Description |
-|------|-------------|
-| [fmt-ruff](rules/fmt-ruff.md) | Code formatting and import sorting with ruff |
-
-### Testing [HIGH]
-Test framework configuration with pytest for reliable testing.
-
-| Rule | Description |
-|------|-------------|
-| [test-pytest](rules/test-pytest.md) | Testing with pytest, fixtures, and coverage |
-
-### Package Management [MEDIUM]
-Modern Python packaging with uv and pyproject.toml.
-
-| Rule | Description |
-|------|-------------|
-| [pkg-uv](rules/pkg-uv.md) | Fast package management with uv |
-| [pkg-pyproject](rules/pkg-pyproject.md) | Project configuration with pyproject.toml |
-
-## Quick Reference
-
-### Minimal pyproject.toml
 ```toml
 [project]
 name = "myproject"
 version = "0.1.0"
-requires-python = ">=3.11"
+requires-python = ">=3.12"
 dependencies = []
 
-[project.optional-dependencies]
-dev = ["ruff", "mypy", "pytest", "pytest-cov", "pyscn"]
-
-[tool.ruff]
-target-version = "py311"
-line-length = 88
+[dependency-groups]
+dev = ["pytest", "pytest-cov", "ruff", "ty"]
 
 [tool.ruff.lint]
-select = ["E", "F", "W", "I", "UP", "B", "BLE", "SIM", "PTH", "S110", "S112"]
+select = ["E", "W", "F", "I", "UP", "B", "SIM", "C4", "PTH", "BLE", "TID252", "RUF"]
+ignore = ["E501"]  # the formatter owns line length
 
-[tool.ruff.lint.flake8-bandit]
-check-typed-exception = true
+[tool.ruff.lint.flake8-tidy-imports]
+ban-relative-imports = "all"
 
-[tool.mypy]
-python_version = "3.11"
-strict = true
+[tool.ty.src]
+include = ["src", "tests"]
+
+[tool.ty.terminal]
+error-on-warning = true
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-addopts = ["-v", "--tb=short"]
-
-[tool.pyscn]
-max_complexity = 15
+addopts = ["-ra", "--strict-markers", "--strict-config"]
+xfail_strict = true
 ```
 
-### Common Commands
+Keep tool configuration in `pyproject.toml`, not in separate files. Leave
+ruff's `line-length` and `target-version` unset: the default is 88 and the
+Python version is inferred from `requires-python`.
+
+## 4. ruff: lint and format
+
 ```bash
-# Analysis
-pyscn analyze .                 # Full quality analysis
-pyscn check .                   # CI quality gate
+uv run ruff check --fix   # lint and apply safe fixes
+uv run ruff format        # format (run after --fix)
+```
 
-# Linting
-ruff check .                    # Check for issues
-ruff check . --fix              # Auto-fix issues
+What the selected rule groups catch:
 
-# Formatting
-ruff format .                   # Format code
+| Group | Catches |
+|-------|---------|
+| `E`, `W`, `F` | syntax and style errors, unused imports and variables |
+| `I` | unsorted imports |
+| `UP` | outdated syntax for the target Python version |
+| `B` | likely bugs (mutable default arguments, `except` misuse) |
+| `SIM`, `C4` | needlessly complex conditions and comprehensions |
+| `PTH` | `os.path` / `open()` where `pathlib` is clearer |
+| `BLE` | blind `except Exception` |
+| `TID252` | relative imports (`from . import x`) |
+| `RUF` | ruff's own correctness checks |
 
-# Type checking
-mypy .                          # Type check
+- Fix the finding. Suppress only when the code is right and the rule is
+  wrong for this line: `# noqa: PTH123` with the specific code, plus a short
+  reason. Never a bare `# noqa`.
+- Do not turn a rule off globally to silence one finding. Use
+  `[tool.ruff.lint.per-file-ignores]` for a whole category of files.
+- Do not use `--unsafe-fixes` without asking.
+- Do not select `ALL`: new ruff releases would add rules unannounced.
 
-# Testing
-pytest                          # Run tests
-pytest --cov=src                # With coverage
+## 5. ty: type checking
 
-# Package management (uv)
-uv pip install -e ".[dev]"      # Install with dev deps
-uv pip compile pyproject.toml -o requirements.lock
+```bash
+uv run ty check
+```
+
+- Fix the type error. Do not silence it with `Any`, `cast()` or a broader
+  annotation unless that is what the code really means.
+- Suppress a single line only as a last resort and always with the rule name:
+  `# ty: ignore[unsupported-operator]`. Never a bare `# type: ignore`.
+- For a third-party library without type information, add its stub package
+  (for example `pandas-stubs`) rather than ignoring the import.
+- Relax rules for a group of files with an override, not globally:
+
+```toml
+[[tool.ty.overrides]]
+include = ["tests/**"]
+
+[tool.ty.overrides.rules]
+missing-attribute = "warn"
+```
+
+## 6. pytest: running tests
+
+```bash
+uv run pytest                      # whole suite
+uv run pytest tests/test_core.py   # one file
+uv run pytest -k "name" -x         # filter, stop at first failure
+uv run pytest --lf                 # only the tests that failed last time
+uv run pytest --cov=src --cov-report=term-missing
+```
+
+- `--strict-markers` and `--strict-config` turn typos in markers and config
+  into errors. Register custom markers under `markers` in the config.
+- `xfail_strict = true` makes an unexpectedly passing xfail test fail, so
+  stale xfails get removed.
+- Coverage shows untested lines. It is not a target to hit by writing
+  assertion-free tests.
+
+How to write the tests themselves is covered by the `testing` skill.
+
+## 7. Before saying the work is done
+
+Run, in this order, and report the real output:
+
+```bash
+uv run ruff check --fix
+uv run ruff format
+uv run ty check
+uv run pytest
+```
+
+In CI the same checks run without modifying files:
+
+```bash
+uv sync --locked
+uv run ruff check
+uv run ruff format --check
+uv run ty check
+uv run pytest
 ```

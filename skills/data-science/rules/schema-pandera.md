@@ -30,28 +30,28 @@ def revenue(df: pd.DataFrame) -> float:
 ```python
 import pandas as pd
 import pandera.pandas as pa
-from pandera.typing import DataFrame, Series
+import pandera.typing as pa_typing
 
 
 class OrderSchema(pa.DataFrameModel):
-    order_id: Series[int] = pa.Field(unique=True)
-    customer_id: Series[str] = pa.Field(str_length={"min_value": 1})
-    price: Series[float] = pa.Field(ge=0)
-    qty: Series[int] = pa.Field(gt=0)
-    status: Series[str] = pa.Field(isin=["pending", "paid", "cancelled"])
-    created_at: Series[pa.DateTime] = pa.Field(nullable=False)
+    order_id: pa_typing.Series[int] = pa.Field(unique=True)
+    customer_id: pa_typing.Series[str] = pa.Field(str_length={"min_value": 1})
+    price: pa_typing.Series[float] = pa.Field(ge=0)
+    qty: pa_typing.Series[int] = pa.Field(gt=0)
+    status: pa_typing.Series[str] = pa.Field(isin=["pending", "paid", "cancelled"])
+    created_at: pa_typing.Series[pa.DateTime] = pa.Field(nullable=False)
 
     class Config:
         strict = True   # no unexpected columns
 
 
-def load_orders(path: str) -> DataFrame[OrderSchema]:
+def load_orders(path: str) -> pa_typing.DataFrame[OrderSchema]:
     df = pd.read_csv(path, parse_dates=["created_at"])
     return OrderSchema.validate(df)  # raises SchemaError with the offending rows
 
 
 @pa.check_types
-def revenue(df: DataFrame[OrderSchema]) -> float:
+def revenue(df: pa_typing.DataFrame[OrderSchema]) -> float:
     return float((df["price"] * df["qty"]).sum())
 ```
 

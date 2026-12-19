@@ -12,20 +12,22 @@ A mocked `AsyncSession` only proves that code calls `add()` and `commit()`, not 
 
 ## Bad Example
 ```python
-from unittest.mock import AsyncMock
+import unittest.mock as mock
 
 
 @pytest.fixture
-def session() -> AsyncMock:
-    return AsyncMock(spec=AsyncSession)  # every query "succeeds"; constraints never run
+def session() -> mock.AsyncMock:
+    # every query "succeeds"; constraints never run
+    return mock.AsyncMock(spec=sa_asyncio.AsyncSession)
 
 
 @pytest.fixture
-async def sqlite_session() -> AsyncIterator[AsyncSession]:
-    engine = create_async_engine("sqlite+aiosqlite:///test.db")  # not production
+async def sqlite_session() -> AsyncIterator[sa_asyncio.AsyncSession]:
+    # not production
+    engine = sa_asyncio.create_async_engine("sqlite+aiosqlite:///test.db")
     async with engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)
-    async with AsyncSession(engine) as session:
+    async with sa_asyncio.AsyncSession(engine) as session:
         yield session  # committed rows leak into the next test
 ```
 
@@ -36,7 +38,7 @@ import os
 from collections.abc import AsyncIterator, Awaitable, Callable
 
 import pytest
-from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, create_async_engine
+import sqlalchemy.ext.asyncio as sa_asyncio
 
 TEST_DATABASE_URL = os.environ["TEST_DATABASE_URL"]  # a disposable PostgreSQL database
 
@@ -50,8 +52,8 @@ def anyio_backend() -> str:
 
 
 @pytest.fixture(scope="session")
-async def engine() -> AsyncIterator[AsyncEngine]:
-    engine = create_async_engine(TEST_DATABASE_URL)
+async def engine() -> AsyncIterator[sa_asyncio.AsyncEngine]:
+    engine = sa_asyncio.create_async_engine(TEST_DATABASE_URL)
     async with engine.begin() as conn:
         await conn.run_sync(Base.metadata.drop_all)
         await conn.run_sync(Base.metadata.create_all)
@@ -60,10 +62,12 @@ async def engine() -> AsyncIterator[AsyncEngine]:
 
 
 @pytest.fixture
-async def session(engine: AsyncEngine) -> AsyncIterator[AsyncSession]:
+async def session(
+    engine: sa_asyncio.AsyncEngine,
+) -> AsyncIterator[sa_asyncio.AsyncSession]:
     async with engine.connect() as conn:
         transaction = await conn.begin()
-        session = AsyncSession(
+        session = sa_asyncio.AsyncSession(
             bind=conn, join_transaction_mode="create_savepoint", expire_on_commit=False
         )
         try:
@@ -74,7 +78,7 @@ async def session(engine: AsyncEngine) -> AsyncIterator[AsyncSession]:
 
 
 @pytest.fixture
-def make_user(session: AsyncSession) -> MakeUser:
+def make_user(session: sa_asyncio.AsyncSession) -> MakeUser:
     async def _make(
         email: str = "alice@example.com", password: str = "correct horse battery"
     ) -> User:
@@ -87,7 +91,7 @@ def make_user(session: AsyncSession) -> MakeUser:
 
 
 @pytest.fixture
-def make_invoice(session: AsyncSession) -> MakeInvoice:
+def make_invoice(session: sa_asyncio.AsyncSession) -> MakeInvoice:
     async def _make(owner: User, total_cents: int = 1000) -> Invoice:
         invoice = Invoice(owner_id=owner.id, total_cents=total_cents, lines=[])
         session.add(invoice)

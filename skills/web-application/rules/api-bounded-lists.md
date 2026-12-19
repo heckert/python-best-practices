@@ -12,14 +12,16 @@ An endpoint that returns every matching row works in development and fails once 
 
 ## Bad Example
 ```python
-router = APIRouter(prefix="/invoices", dependencies=[Depends(get_current_user)])
+router = fastapi.APIRouter(
+    prefix="/invoices", dependencies=[fastapi.Depends(get_current_user)]
+)
 
 
 @router.get("")
 async def list_invoices(
     user: CurrentUser, session: SessionDep, limit: int | None = None
 ) -> list[InvoiceRead]:
-    stmt = select(Invoice).where(Invoice.owner_id == user.id)
+    stmt = sa.select(Invoice).where(Invoice.owner_id == user.id)
     if limit:
         stmt = stmt.limit(limit)  # the client decides: 10_000_000, or no limit at all
     return [
@@ -31,13 +33,15 @@ async def list_invoices(
 ```python
 from typing import Annotated
 
-from fastapi import Query
-from pydantic import BaseModel
+import fastapi
+import pydantic
 
-router = APIRouter(prefix="/invoices", dependencies=[Depends(get_current_user)])
+router = fastapi.APIRouter(
+    prefix="/invoices", dependencies=[fastapi.Depends(get_current_user)]
+)
 
 
-class InvoicePage(BaseModel):
+class InvoicePage(pydantic.BaseModel):
     items: list[InvoiceRead]
     next_cursor: int | None  # send back as ?cursor= to get the next page
 
@@ -46,13 +50,13 @@ class InvoicePage(BaseModel):
 async def list_invoices(
     user: CurrentUser,
     session: SessionDep,
-    limit: Annotated[int, Query(ge=1, le=100)] = 50,
+    limit: Annotated[int, fastapi.Query(ge=1, le=100)] = 50,
     cursor: int | None = None,
 ) -> InvoicePage:
     stmt = (
-        select(Invoice)
+        sa.select(Invoice)
         .where(Invoice.owner_id == user.id)
-        .options(selectinload(Invoice.lines))
+        .options(orm.selectinload(Invoice.lines))
         .order_by(Invoice.id)
         .limit(limit + 1)  # one extra row tells whether another page exists
     )

@@ -28,6 +28,7 @@ class InvoiceExporter:
 ```python
 from typing import Protocol
 
+
 class InvoiceFormat(Protocol):
     def export(self, invoice: Invoice) -> str: ...
 

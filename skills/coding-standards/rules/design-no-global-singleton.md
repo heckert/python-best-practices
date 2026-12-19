@@ -47,7 +47,7 @@ email_client = SmtpEmailClient(os.environ["SMTP_HOST"])
 
 ## Good Example
 ```python
-from dataclasses import dataclass
+import dataclasses
 from typing import Protocol
 
 
@@ -59,7 +59,7 @@ class EmailClient(Protocol):
     def send(self, to: str, body: str) -> None: ...
 
 
-@dataclass
+@dataclasses.dataclass
 class Settings:
     database_url: str
     smtp_host: str

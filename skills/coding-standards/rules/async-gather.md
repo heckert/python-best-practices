@@ -14,6 +14,7 @@ When awaiting multiple independent async operations sequentially, I/O wait times
 ```python
 import asyncio
 
+
 async def fetch_all_data() -> tuple[dict, dict, dict]:
     # Slow: sequential execution accumulates wait time
     users = await fetch_users()       # 1 second
@@ -25,6 +26,7 @@ async def fetch_all_data() -> tuple[dict, dict, dict]:
 ## Good Example
 ```python
 import asyncio
+
 
 async def fetch_all_data() -> tuple[dict, dict, dict]:
     # Fast: concurrent execution minimizes wait time

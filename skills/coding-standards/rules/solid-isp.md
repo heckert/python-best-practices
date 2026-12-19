@@ -14,6 +14,7 @@ Clients should not be forced to depend on methods they do not use. Prefer severa
 ```python
 from typing import Protocol
 
+
 class Worker(Protocol):
     def work(self) -> None: ...
     def eat(self) -> None: ...
@@ -37,6 +38,7 @@ def assign_task(worker: Worker) -> None:
 ## Good Example
 ```python
 from typing import Protocol
+
 
 class Workable(Protocol):
     def work(self) -> None: ...

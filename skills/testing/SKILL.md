@@ -1,11 +1,6 @@
 ---
 name: testing
 description: Python test-writing best practices covering test structure, fixtures, parametrization, and mocking with pytest. Use when writing, reviewing, or refactoring tests, adding test coverage, or working in tests directories and conftest.py.
-paths:
-  - "tests/**"
-  - "**/test_*.py"
-  - "**/*_test.py"
-  - "**/conftest.py"
 ---
 
 # Python Testing
@@ -13,6 +8,8 @@ paths:
 A collection of test-writing best practices for pytest. Designed for AI agents and LLMs to write readable, maintainable, and trustworthy tests.
 
 ## Categories
+
+Read the matching rule file before writing or reviewing code in its area.
 
 ### Mocking [CRITICAL]
 Mock external boundaries only, and keep mocks faithful to real interfaces.
@@ -100,7 +97,7 @@ def test_email_validation(email: str, valid: bool) -> None:
 # Mock the external boundary with a faithful interface.
 # `mocker` requires the pytest-mock plugin; with stdlib only,
 # use unittest.mock.patch as a decorator or context manager.
-def test_notifies_on_signup(mocker: MockerFixture) -> None:
+def test_notifies_on_signup(mocker: pytest_mock.MockerFixture) -> None:
     send = mocker.patch("app.signup.email_client.send", autospec=True)
 
     signup(email="alice@example.com")
@@ -115,4 +112,4 @@ def test_reads_api_key(monkeypatch: pytest.MonkeyPatch) -> None:
 
 ## See Also
 
-- [tooling / test-pytest](../tooling/rules/test-pytest.md) - pytest configuration, fixtures setup, and coverage
+- [tooling](../tooling/SKILL.md) - pytest configuration, fixtures setup, and coverage

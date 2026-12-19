@@ -26,15 +26,16 @@ def process_item(item: Item) -> Result:
 
 # Impure: depends on external state
 def get_discount(price: float) -> float:
-    if datetime.now().weekday() == 5:  # Non-deterministic
+    if datetime.datetime.now().weekday() == 5:  # Non-deterministic
         return price * 0.1
     return 0
 ```
 
 ## Good Example
 ```python
-from dataclasses import dataclass
-from datetime import date
+import dataclasses
+import datetime
+
 
 # Pure: same input always produces same output
 def calculate_result(item: Item) -> Result:
@@ -44,13 +45,13 @@ def calculate_result(item: Item) -> Result:
     )
 
 # Pure: explicit dependencies, no hidden state
-def get_discount(price: float, current_date: date) -> float:
+def get_discount(price: float, current_date: datetime.date) -> float:
     if current_date.weekday() == 5:
         return price * 0.1
     return 0
 
 # Pure: returns new object instead of mutating
-@dataclass(frozen=True)
+@dataclasses.dataclass(frozen=True)
 class Item:
     status: str
     quantity: int
@@ -59,7 +60,7 @@ def mark_processed(item: Item) -> Item:
     return Item(status="processed", quantity=item.quantity)
 
 # Separate pure logic from impure orchestration
-def process_items(items: list[Item], current_date: date) -> ProcessingResult:
+def process_items(items: list[Item], current_date: datetime.date) -> ProcessingResult:
     # Pure transformations
     results = [calculate_result(item) for item in items]
     discounts = [get_discount(r.value, current_date) for r in results]
@@ -68,7 +69,7 @@ def process_items(items: list[Item], current_date: date) -> ProcessingResult:
 # Impure shell handles I/O
 def main() -> None:
     items = load_from_db()  # Impure: I/O
-    result = process_items(items, date.today())  # Pure: computation
+    result = process_items(items, datetime.date.today())  # Pure: computation
     save_to_db(result)  # Impure: I/O
 ```
 

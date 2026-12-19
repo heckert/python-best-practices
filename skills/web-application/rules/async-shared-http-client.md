@@ -14,7 +14,9 @@ Creating an `httpx.AsyncClient` per call throws away connection pooling, paying 
 ```python
 import httpx
 
-router = APIRouter(prefix="/invoices", dependencies=[Depends(get_current_user)])
+router = fastapi.APIRouter(
+    prefix="/invoices", dependencies=[fastapi.Depends(get_current_user)]
+)
 
 
 @router.post("/{invoice_id}/pay")
@@ -31,8 +33,8 @@ async def pay(invoice_id: int, settings: SettingsDep) -> PaymentRead:
 ```python
 from typing import Annotated
 
+import fastapi
 import httpx
-from fastapi import Depends, Request
 
 # inside lifespan (see app-factory-lifespan): one client per upstream
 async with httpx.AsyncClient(
@@ -46,12 +48,12 @@ async with httpx.AsyncClient(
 
 
 # app/deps.py
-def get_payments_client(request: Request) -> httpx.AsyncClient:
+def get_payments_client(request: fastapi.Request) -> httpx.AsyncClient:
     client: httpx.AsyncClient = request.app.state.payments_client
     return client
 
 
-PaymentsClientDep = Annotated[httpx.AsyncClient, Depends(get_payments_client)]
+PaymentsClientDep = Annotated[httpx.AsyncClient, fastapi.Depends(get_payments_client)]
 
 
 # app/services/payments.py

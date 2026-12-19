@@ -14,6 +14,7 @@ Use pytest's `monkeypatch` fixture to modify environment variables, attributes, 
 ```python
 import os
 
+
 def test_reads_api_key() -> None:
     os.environ["API_KEY"] = "test-key"  # leaks into every following test
 
